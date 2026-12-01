@@ -12,7 +12,7 @@ export type Viewer = {
   setup: boolean;
 } | null;
 
-export type Author = { id: string; kind: "crew" | "company" | "official"; name: string; rank: string | null; nationality: string | null };
+export type Author = { id: string; kind: "crew" | "company" | "official"; name: string; rank: string | null; nationality: string | null; avatar?: string | null };
 
 export type FeedPost = {
   id: string;
@@ -96,7 +96,7 @@ export async function decorate(rows: Omit<FeedPost, "author" | "liked" | "saved"
 }
 
 export async function getPosts(
-  opts: { type?: string; rank?: string; vessel?: string; urgent?: boolean; before?: string; authorId?: string; limit?: number },
+  opts: { type?: string; rank?: string; vessel?: string; urgent?: boolean; before?: string; authorId?: string; authorIds?: string[]; limit?: number },
   viewer: Viewer
 ): Promise<FeedPost[]> {
   const supabase = await createClient();
@@ -106,6 +106,7 @@ export async function getPosts(
   if (opts.vessel) q = q.eq("vessel_type", opts.vessel);
   if (opts.urgent) q = q.eq("urgent", true);
   if (opts.authorId) q = q.eq("author_id", opts.authorId);
+  if (opts.authorIds) q = q.in("author_id", opts.authorIds.length ? opts.authorIds : ["00000000-0000-0000-0000-000000000000"]);
   if (opts.before) q = q.lt("created_at", opts.before);
   const { data } = await q;
   return decorate((data || []) as never, viewer);
@@ -138,3 +139,15 @@ export const getCounts = cache(async (viewer: Viewer): Promise<{ notifications: 
   }
   return { notifications: n || 0, messages: m };
 });
+
+export type Profile = {
+  id: string; kind: "crew" | "company"; name: string; rank: string | null; nationality: string | null; bio: string | null;
+  avatar: string | null; banner: string | null; about: string | null; country: string | null; website: string | null;
+  followers: number; following: number; i_follow: boolean; hidden: boolean;
+};
+
+export async function getProfile(id: string): Promise<Profile | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("feed_profile", { p_id: id });
+  return (((data || []) as Profile[])[0] as Profile) || null;
+}

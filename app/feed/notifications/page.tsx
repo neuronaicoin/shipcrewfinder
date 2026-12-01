@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { appPath } from "@/lib/feed/app-path";
 import { getViewer } from "@/lib/feed/data";
 import { createClient } from "@/lib/supabase/server";
 import { ago } from "@/lib/feed/constants";
@@ -14,8 +15,9 @@ function appLink(l?: string | null): string {
   if (l.startsWith("/feed")) return l;
   if (l.startsWith("/messages/")) return "/feed" + l;
   if (l.startsWith("/messages")) return "/feed/messages";
-  if (l.startsWith("/dashboard") || l.startsWith("/profile")) return "/feed/me";
-  return l;
+  const [path, q] = l.split("?");
+  const to = appPath(path);
+  return to ? to + (q && !to.includes("?") ? "?" + q : "") : "/feed";
 }
 
 export default async function Notifications() {

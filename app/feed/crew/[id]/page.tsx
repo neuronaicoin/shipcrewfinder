@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getViewer } from "@/lib/feed/data";
+import { getViewer, getProfile, getPosts } from "@/lib/feed/data";
+import ProfileHead from "../../_ui/profile-head";
+import FollowButton from "../../_ui/follow-button";
+import PostCard from "../../_ui/post-card";
 import { createClient } from "@/lib/supabase/server";
 import { openCv, type CvAccess } from "@/lib/feed/cv-access";
 import { rankLabel, countryName, availabilityLabel, initials } from "@/lib/feed/constants";
@@ -21,7 +24,12 @@ export default async function CrewProfile({ params }: { params: Promise<{ id: st
   const supabase = await createClient();
   const { data: cd } = await supabase.rpc("feed_crew_card", { p_id: id });
   const c = ((cd || []) as Card[])[0];
-  if (!c) notFound();
+  if (!c) {
+    const other = await getProfile(id);
+    if (other?.kind === "company") redirect("/feed/c/" + id);
+    notFound();
+  }
+  const [pf, posts] = await Promise.all([getProfile(id), getPosts({ authorId: id, limit: 10 }, v)]);
 
   let access: CvAccess | null = null;
   let full: { name: string; email: string | null; phone: string | null; cv: string | null; lastVessel: string | null; lastCompany: string | null; docs: [string, string | null][] } | null = null;
@@ -54,15 +62,12 @@ export default async function CrewProfile({ params }: { params: Promise<{ id: st
   return (
     <>
       <Head title="Crew profile" back={v?.type === "company" ? "/feed/crew" : "/feed"} />
-      <div className="x-pad">
-        <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-          <div className="x-av xl">{full ? initials(full.name) : initials(title)}</div>
-          <div>
-            <h2 className="x-big" style={{ margin: 0 }}>{full ? full.name : title}</h2>
-            <b>{full ? title : "Seafarer"}</b>
-            {c.nationality ? " · " + countryName(c.nationality) : ""}
-          </div>
-        </div>
+      {pf ? (
+        <ProfileHead p={pf} name={full ? full.name : pf.name} sub={[title, c.nationality ? countryName(c.nationality) : ""].filter(Boolean).join(" · ")}>
+          <FollowButton id={id} initial={pf.i_follow} followers={pf.followers} logged={!!v} />
+        </ProfileHead>
+      ) : null}
+      <div className="x-pad" style={{ paddingTop: 4 }}>
         <div style={{ marginTop: 12 }}>
           <span className={"x-tag " + (c.availability === "immediate" ? "ok" : "bl")}>{avail}</span>
           {c.available_from && <span className="x-tag bl">From {fmt(c.available_from)}</span>}
@@ -198,6 +203,14 @@ export default async function CrewProfile({ params }: { params: Promise<{ id: st
             <button className="x-btn ln w">Message</button>
           </form>
         </div>
+      )}
+      {posts.length > 0 && (
+        <>
+          <div className="x-sec">Posts</div>
+          {posts.map((x) => (
+            <PostCard key={x.id} p={x} v={v} back={"/feed/crew/" + id} />
+          ))}
+        </>
       )}
     </>
   );

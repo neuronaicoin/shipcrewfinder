@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Av from "./avatar";
 import type { FeedPost, Viewer } from "@/lib/feed/data";
 import { ago, initials, rankLabel, countryName } from "@/lib/feed/constants";
 import { deletePost } from "@/lib/actions/feed";
@@ -15,6 +16,7 @@ function readyText(v?: string | null): string {
 export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer; full?: boolean; back?: string }) {
   const mine = !!v && p.author_id === v.id;
   const isOfficial = p.author_kind === "official";
+  const prof = p.author.kind === "company" ? "/feed/c/" + p.author_id : "/feed/crew/" + p.author_id;
   let primary: "apply" | "applicants" | "contact" | "offer" | null = null;
   if (p.type === "hiring") primary = mine ? "applicants" : v?.type === "company" ? null : "apply";
   if (p.type === "available" && !mine && p.author_id) primary = v?.type === "company" ? "offer" : null;
@@ -31,12 +33,14 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
         {isOfficial ? (
           <div className="x-av g">{Ico.anchor}</div>
         ) : (
-          <div className={"x-av" + (p.author.kind === "company" ? " n" : "")}>{initials(p.author.name)}</div>
+          <Link href={prof} aria-label={p.author.name}>
+            <Av name={p.author.name} src={p.author.avatar} cls={p.author.kind === "company" ? "n" : ""} />
+          </Link>
         )}
       </div>
       <div className="bd">
         <div className="x-ph">
-          <b>{p.author.name}</b>
+          {isOfficial ? <b>{p.author.name}</b> : <Link href={prof}><b>{p.author.name}</b></Link>}
           {isOfficial && Ico.tick}
           <span>
             · {sub} · {ago(p.created_at)}

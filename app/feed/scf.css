@@ -210,3 +210,24 @@ html[data-scfx=dark] .scf .x-frame{--navy:#000;--navy2:#16181c;--ink:#0b0d10;--t
 .scf .x-egrp summary small::after{content:"›";font-size:22px;transition:transform .15s}
 .scf .x-egrp[open] summary small::after{transform:rotate(90deg)}
 .scf input.x-search{width:100%;font-size:16px;color:var(--fg);outline:0;font-family:inherit}.scf input.x-search:focus{background:var(--bg);border-color:var(--acb)}
+/* avatars with pictures */
+.scf .x-av{overflow:hidden}.scf .x-av img{width:100%;height:100%;object-fit:cover;display:block}
+.scf .x-av.xxl{width:88px;height:88px;font-size:30px;border:4px solid var(--bg)}
+/* profile header */
+.scf .x-prof{position:relative;border-bottom:1px solid var(--ln);padding-bottom:14px}
+.scf .x-banner{position:relative;height:150px;background:linear-gradient(135deg,#0d1b4a,#1d3a8a 55%,#d6a838);background-size:cover;background-position:center}
+.scf .x-prow{display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px;margin-top:-44px;min-height:52px}
+.scf .x-pav{position:relative}
+.scf .x-pact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;padding-bottom:4px}
+.scf .x-pinfo{padding:10px 16px 0}
+.scf .x-pinfo h2{margin:0;font-size:22px;font-weight:800;line-height:27px;color:var(--fg)}
+.scf .x-psub{color:var(--mu);font-size:15px}
+.scf .x-pbio{margin:10px 0 0;font-size:15px;line-height:21px;white-space:pre-wrap;color:var(--fg)}
+.scf .x-pcount{display:flex;gap:16px;margin-top:10px;font-size:14px;color:var(--mu)}.scf .x-pcount b{color:var(--fg)}
+.scf .x-pick-btn{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:13px;border-radius:99px;padding:7px 12px;background:rgba(15,20,25,.72);color:#fff;backdrop-filter:blur(4px)}
+.scf .x-pick-btn.bn{position:absolute;right:12px;top:12px}
+.scf .x-pick-btn.av{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;font-size:12px}
+.scf .x-pick-btn:disabled{opacity:.7}
+.scf .x-author{display:contents}
+@media (max-width:700px){.scf .x-banner{height:120px}.scf .x-av.xxl{width:78px;height:78px}}
+@media (max-width:400px){.scf .x-tab{font-size:14px}.scf .x-tab span{white-space:nowrap}}

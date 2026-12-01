@@ -32,10 +32,16 @@ const stats = unstable_cache(statsNow, ["scf-stats"], { revalidate: 300 });
 
 export default async function AppHome({ searchParams }: { searchParams: Promise<{ tab?: string; before?: string; compose?: string }> }) {
   const sp = await searchParams;
-  const tab = sp.tab === "hiring" || sp.tab === "crew" ? sp.tab : "for";
   const v = await getViewer();
+  const tab = sp.tab === "hiring" || sp.tab === "crew" || (sp.tab === "following" && v) ? sp.tab : "for";
+  let followIds: string[] | undefined;
+  if (tab === "following" && v) {
+    const sb = await createClient();
+    const { data: fl } = await sb.from("feed_follows").select("followee_id").eq("follower_id", v.id).limit(500);
+    followIds = ((fl || []) as { followee_id: string }[]).map((f) => f.followee_id);
+  }
   const [posts, st] = await Promise.all([
-    getPosts({ type: tab === "hiring" ? "hiring" : tab === "crew" ? "available" : undefined, before: sp.before, limit: 25 }, v),
+    getPosts({ type: tab === "hiring" ? "hiring" : tab === "crew" ? "available" : undefined, authorIds: followIds, before: sp.before, limit: 25 }, v),
     stats(),
   ]);
   let postsLeft: number | undefined;
@@ -65,8 +71,9 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
         <nav className="x-tabs" aria-label="Feed">
           {[
             ["for", "For you"],
+            ...(v ? [["following", "Following"]] : []),
             ["hiring", "Hiring"],
-            ["crew", "Available crew"],
+            ["crew", v ? "Crew" : "Available crew"],
           ].map(([k, l]) => (
             <Link key={k} className={"x-tab" + (tab === k ? " on" : "")} href={q(k)}>
               <span>{l}</span>
@@ -132,8 +139,8 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
       {v && <Composer kind={v.type} initials={initials(v.name)} rank={v.rank} autoFocus={sp.compose === "1"} postsLeft={postsLeft} />}
       {posts.length === 0 && !sp.before && (
         <div className="x-empty">
-          <b>{tab === "hiring" ? "No open jobs right now" : tab === "crew" ? "No availability posts yet" : "Nothing here yet"}</b>
-          {tab === "hiring" ? "New jobs show here the moment a company posts one." : v ? "Be the first to post." : "Join free and be the first to post."}
+          <b>{tab === "following" ? "Nobody followed yet" : tab === "hiring" ? "No open jobs right now" : tab === "crew" ? "No availability posts yet" : "Nothing here yet"}</b>
+          {tab === "following" ? "Tap a name or photo on any post and press Follow. Their posts will show here." : tab === "hiring" ? "New jobs show here the moment a company posts one." : v ? "Be the first to post." : "Join free and be the first to post."}
         </div>
       )}
       {posts.map((p) => (

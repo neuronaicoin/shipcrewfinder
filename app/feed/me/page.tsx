@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { getViewer, getPosts, decorate, type FeedPost } from "@/lib/feed/data";
+import { getViewer, getPosts, decorate, getProfile, type FeedPost } from "@/lib/feed/data";
+import { saveBio, removeProfileImage } from "@/lib/actions/feed-profile";
+import ProfileHead from "../_ui/profile-head";
 import { createClient } from "@/lib/supabase/server";
 import { getPlanAccess } from "@/lib/plan-access";
 import { rankLabel, countryName, initials, ago, availabilityLabel, COUNTRY_LIST } from "@/lib/feed/constants";
@@ -45,12 +47,46 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
     );
 
   const supabase = await createClient();
-  const myPosts = await getPosts({ authorId: v.id, limit: 20 }, v);
+  const [myPosts, pf] = await Promise.all([getPosts({ authorId: v.id, limit: 20 }, v), getProfile(v.id)]);
   const flash =
     sp.saved ? "Saved." :
     sp.cv === "ok" ? "CV uploaded." : sp.cv === "type" ? "Please upload a PDF file." : sp.cv === "big" ? "The file is larger than 5 MB." : sp.cv === "failed" ? "Upload failed. Please try again." : sp.cv === "empty" ? "Choose a PDF first." :
     sp.doc === "ok" ? "Document saved. We remind you before it expires." : sp.doc === "date" ? "Add the expiry date." :
-    sp.requested ? "Request sent. We will email you the payment details shortly." : "";
+    sp.requested ? "Request sent. We will email you the payment details shortly." :
+    sp.bio === "links" ? "Links and email addresses can't go in your bio." : "";
+
+  // Short bio + picture controls, shared by both account types
+  const BioForm = ({ ph }: { ph: string }) => (
+    <details className="x-det" open={!pf?.bio}>
+      <summary className="x-sec">{pf?.bio ? "Edit bio" : "Add a short bio"} <small>Shown on your profile</small></summary>
+      <form action={saveBio} className="x-form">
+        <textarea name="bio" defaultValue={pf?.bio || ""} maxLength={300} rows={3} placeholder={ph} />
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button className="x-btn gd">Save bio</button>
+          {pf?.avatar && (
+            <button className="x-btn sm ln" formAction={removeProfileImage} name="kind" value="avatar" formNoValidate>
+              Remove photo
+            </button>
+          )}
+          {pf?.banner && (
+            <button className="x-btn sm ln" formAction={removeProfileImage} name="kind" value="banner" formNoValidate>
+              Remove cover
+            </button>
+          )}
+        </div>
+      </form>
+    </details>
+  );
+  const Tool = ({ h, e, t, s: sub }: { h: string; e: string; t: string; s: string }) => (
+    <Link className="x-erow" href={h}>
+      <span className="x-eic" aria-hidden>{e}</span>
+      <span className="x-ebd">
+        <b>{t}</b>
+        <small>{sub}</small>
+      </span>
+      <span className="x-ech" aria-hidden>›</span>
+    </Link>
+  );
 
   // ───────────── Company ─────────────
   if (v.type === "company") {
@@ -66,16 +102,15 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
       <>
         <Head title="Company profile" />
         {flash && <div className="x-note gd" role="status">{flash}</div>}
-        <div className="x-pad">
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <div className="x-av n xl">{initials(v.name)}</div>
-            <div>
-              <h2 className="x-big" style={{ margin: 0 }}>{v.name}</h2>
-              <span className="x-tag">{planLabel} plan</span>
-              {cd?.headquarters_country && <span className="x-tag bl">{countryName(cd.headquarters_country as string)}</span>}
-            </div>
-          </div>
+        {pf && (
+          <ProfileHead p={pf} name={v.name} mine>
+            <Link className="x-btn sm ln" href={"/feed/c/" + v.id}>View as others</Link>
+          </ProfileHead>
+        )}
+        <div className="x-pad" style={{ paddingBottom: 0 }}>
+          <span className="x-tag">{planLabel} plan</span>
         </div>
+        <BioForm ph="One or two lines: what you operate and who you hire" />
         <div className="x-kv">
           <div>
             <small>Job posts</small>
@@ -93,7 +128,12 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
         <div style={{ padding: "14px 16px 0", display: "flex", gap: 8, flexWrap: "wrap" }}>
           <Link className="x-btn gd" href="/feed?compose=1#compose">Post a job</Link>
           <Link className="x-btn ln" href="/feed/crew">Find crew</Link>
-          <Link className="x-btn ln" href="/feed/v/fleet">My Fleet</Link>
+        </div>
+        <div className="x-sec">Company tools</div>
+        <div className="x-elist">
+          <Tool h="/feed/v/fleet" e="🚢" t="My Fleet · crew planning" s="Crew list per vessel: add, plan, sign on and off" />
+          <Tool h="/feed/crew" e="🔎" t="Find crew" s="Search seafarers by rank and nationality" />
+          <Tool h="/feed?compose=1#compose" e="📣" t="Post a job" s="Shows on Home and Jobs straight away" />
         </div>
         <div className="x-sec" id="plan">Plan</div>
         <div className="x-pad" style={{ paddingTop: 0 }}>
@@ -177,15 +217,13 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
     <>
       <Head title="My profile" />
       {flash && <div className="x-note gd" role="status">{flash}</div>}
+      {pf && (
+        <ProfileHead p={pf} name={(prof?.full_name as string) || v.name} mine>
+          <Link className="x-btn sm ln" href={"/feed/crew/" + v.id}>View as others</Link>
+        </ProfileHead>
+      )}
+      <BioForm ph="e.g. Chief Officer on tankers, 8 years at sea, looking for my next contract" />
       <div className="x-pad">
-        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-          <div className="x-av g xl">{initials((prof?.full_name as string) || v.name)}</div>
-          <div>
-            <h2 className="x-big" style={{ margin: 0 }}>{(prof?.full_name as string) || v.name}</h2>
-            <b>{rankLabel(rank) || "Seafarer"}</b>
-            {d.nationality ? " · " + countryName(d.nationality as string) : ""}
-          </div>
-        </div>
         <div style={{ margin: "16px 0 6px", display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: 14 }}>
           <span>Profile completion</span>
           <span>{pc}%</span>
@@ -211,6 +249,14 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
       <p style={{ color: "var(--mu)", fontSize: 13, padding: "8px 16px 0", margin: 0 }}>
         Companies searching for your rank see this. To show up in the feed too, <Link href="/feed?compose=1#compose" style={{ fontWeight: 800, color: "var(--ac)" }}>post that you’re available</Link>.
       </p>
+
+      <div className="x-sec">My seafarer tools</div>
+      <div className="x-elist">
+        <Tool h="/feed/v/cv" e="📄" t="CV builder" s="Create a professional CV and share it with a link" />
+        <Tool h="/feed/v/vault" e="🗂️" t="Document Vault" s="All certificates in one place, with expiry reminders" />
+        <Tool h="/feed/v/seatime" e="⏱️" t="Sea Time" s="Your sea service log" />
+        <Tool h="/feed/v/radar" e="📡" t="Rotation Radar" s="Who is signing off soon" />
+      </div>
 
       <div className="x-sec">
         My applications <small>{(apps || []).length}</small>
