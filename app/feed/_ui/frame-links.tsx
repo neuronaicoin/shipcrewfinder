@@ -50,10 +50,12 @@ function fixContrast(root: Element) {
       const bcs = getComputedStyle(b);
       if (bcs.backgroundImage !== "none" && b !== root) return;
       if (solid(bcs.backgroundColor)) {
-        bg = bcs.backgroundColor;
-        // translucent tint: judge against the page colour
-        if (/rgba/.test(bg) && +(bg.match(/[\d.]+/g) || [])[3] < 0.5) bg = dark ? "rgb(0,0,0)" : "rgb(255,255,255)";
-        break;
+        const c = bcs.backgroundColor;
+        // a light tint sits on whatever is behind it: keep looking up for the real background
+        if (!(/rgba/.test(c) && +(c.match(/[\d.]+/g) || [])[3] < 0.5)) {
+          bg = c;
+          break;
+        }
       }
       b = b.parentElement;
     }
