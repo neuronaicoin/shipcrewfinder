@@ -3,11 +3,11 @@
 --ok:#0a7a45;--okb:#e4f6ec;--bad:#c4302b;--badb:#fdeceb;--pri:#0d1030;--prt:#fff;--glass:rgba(255,255,255,.92);
 background:var(--bg);color:var(--ink);min-height:100vh;font-family:var(--font-manrope),system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15.5px;line-height:1.45;-webkit-tap-highlight-color:transparent;overflow-x:clip}
 @media (prefers-color-scheme:dark){.scf{--bg:#0b0e26;--sf:#12163a;--sf2:#1a1f4a;--ink:#eef0fb;--mu:#9aa1c4;--ln:#232856;--gd2:#f2b52a;--gdb:#2a2647;--ok:#4fd395;--okb:#123a2c;--bad:#ff7a73;--badb:#3a1820;--pri:#eef0fb;--prt:#0d1030;--glass:rgba(11,14,38,.92)}}
-.scf *{box-sizing:border-box;min-width:0}
-.scf button,.scf input,.scf select,.scf textarea{font:inherit;color:inherit}
-.scf a{color:inherit;text-decoration:none}
-.scf :focus-visible{outline:2px solid var(--gd);outline-offset:2px}
-.scf svg{flex:none}
+:where(.scf) *{box-sizing:border-box;min-width:0}
+:where(.scf) :where(button,input,select,textarea){font:inherit;color:inherit}
+:where(.scf) a{color:inherit;text-decoration:none}
+:where(.scf) :focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+:where(.scf) svg{flex:none}
 .x-app{display:grid;grid-template-columns:250px minmax(0,600px) 330px;justify-content:center;min-height:100vh}
 .x-left{position:sticky;top:0;height:100vh;padding:12px 14px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--ln);overflow-y:auto}
 .x-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;padding:8px 10px 14px}
