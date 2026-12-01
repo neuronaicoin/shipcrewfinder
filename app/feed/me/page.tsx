@@ -4,7 +4,7 @@ import { saveBio, removeProfileImage } from "@/lib/actions/feed-profile";
 import ProfileHead from "../_ui/profile-head";
 import { createClient } from "@/lib/supabase/server";
 import { getPlanAccess } from "@/lib/plan-access";
-import { rankLabel, countryName, initials, ago, availabilityLabel, COUNTRY_LIST } from "@/lib/feed/constants";
+import { rankLabel, countryName, initials, ago, availabilityLabel, COUNTRY_LIST, VESSEL_TYPES } from "@/lib/feed/constants";
 import { setAvailability, updateBasics, uploadCv, addDoc, removeDoc, toggleAlert, requestPlan } from "@/lib/actions/feed";
 import { logout } from "@/lib/actions/auth";
 import Head from "../_ui/head";
@@ -405,6 +405,23 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
                 ))}
               </select>
             </label>
+          )}
+          {v.userType !== "yacht" && (
+            <div className="x-two">
+              <label>
+                Vessel type
+                <select name="vessel" defaultValue={(d.last_vessel_type as string) || ""}>
+                  <option value="">Choose</option>
+                  {VESSEL_TYPES.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Years at sea
+                <input name="years" type="number" min={0} max={60} inputMode="numeric" defaultValue={d.years_experience != null ? String(d.years_experience) : ""} />
+              </label>
+            </div>
           )}
           <label>
             Phone / WhatsApp

@@ -59,12 +59,12 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
         </div>
         {p.type === "hiring" && (
           <>
+            {p.urgent && <div className="x-urgbar">🔴 URGENT HIRING</div>}
             <div style={{ marginTop: 4 }}>
-              {p.urgent && <span className="x-tag red">Urgent</span>}
               <span className="x-tag">Hiring</span>
               {p.vessel_type && <span className="x-tag bl">{p.vessel_type}</span>}
             </div>
-            <Link className="x-card x-hic" href={"/feed/post/" + p.id}>
+            <Link className={"x-card x-hic" + (p.urgent ? " urg" : "")} href={"/feed/post/" + p.id}>
               <h4 className="x-gold">{rankLabel(p.rank)}</h4>
               <div className="x-meta">
                 {p.location && <span>{p.location}</span>}
@@ -77,7 +77,7 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
         {p.type === "available" && (
           <div className="x-card x-avc">
             <div className="x-avtop">
-              <i className="x-dot" aria-hidden />
+              <i className="x-gdot" aria-hidden />
               Looking for work
             </div>
             <h4 className="x-gold">{rankLabel(p.rank)}</h4>

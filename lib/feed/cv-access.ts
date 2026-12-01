@@ -13,9 +13,11 @@ export type CvAccess =
 export async function openCv(companyId: string, crewId: string, crewEmail: string | null, crewName: string | null): Promise<CvAccess> {
   const supabase = await createClient();
   const [{ data: me }, { data: cd }] = await Promise.all([
-    supabase.from("profiles").select("plan, full_name").eq("id", companyId).single(),
+    supabase.from("profiles").select("plan, full_name, is_admin").eq("id", companyId).single(),
     supabase.from("company_details").select("company_name").eq("id", companyId).maybeSingle(),
   ]);
+  // The ShipCrewFinder admin account sees every profile, without limits and without notifying the seafarer.
+  if (me?.is_admin) return { state: "open", plan: "admin", used: 0, limit: null };
   const plan = ((me?.plan as string) || "free") as string;
   const access = getPlanAccess(plan as never);
   const limit = access.cvViewLimit;

@@ -50,6 +50,17 @@ export async function createPost(_: FormState, form: FormData): Promise<FormStat
   if (isCompany && type === "available") type = "update";
   if (!isCompany && type === "hiring") type = "update";
   const body = s(form, "body", 1200);
+
+  // Admin: post as the verified ShipCrewFinder account (gold tick). Links are allowed for official posts.
+  if (form.get("official") === "1") {
+    const { data: adm } = await supabase.from("profiles").select("is_admin").eq("id", user.id).maybeSingle();
+    if (!adm?.is_admin) return { error: "Not allowed." };
+    if (!body) return { error: "Write something first." };
+    const { error } = await createAdminClient().from("feed_posts").insert({ author_kind: "official", type: "official", category: s(form, "category", 40) || "Update", body });
+    if (error) return { error: "Could not post. Please try again." };
+    revalidatePath("/feed");
+    return { ok: true, at: Date.now() };
+  }
   if (hasContactLeak(body)) return { error: "Links and email addresses are not allowed in posts." };
 
   const row: Record<string, unknown> = { author_id: user.id, author_kind: isCompany ? "company" : "crew", type, body };
@@ -248,6 +259,10 @@ export async function updateBasics(form: FormData): Promise<void> {
       const upd: Record<string, unknown> = {};
       if (ALL_RANKS.includes(rank)) upd.rank = rank;
       if (nat) upd.nationality = nat;
+      const vessel = s(form, "vessel", 60);
+      if (VESSEL_TYPES.includes(vessel)) upd.last_vessel_type = vessel;
+      const yrs = parseInt(s(form, "years", 3), 10);
+      if (!isNaN(yrs) && yrs >= 0 && yrs <= 60) upd.years_experience = yrs;
       if (Object.keys(upd).length) await supabase.from("seafarer_details").update(upd).eq("id", user.id);
     }
   }

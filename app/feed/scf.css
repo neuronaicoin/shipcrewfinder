@@ -245,7 +245,7 @@ html[data-scfx=dark] .scf .x-av.d-catering{background:#2a1a40;color:#c9a6ff}html
 .scf .x-hic{border-left:4px solid #d6a838}
 .scf .x-avtop{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#00875a;text-transform:uppercase;letter-spacing:.03em}
 html[data-scfx=dark] .scf .x-avtop{color:#3ccf91}
-.scf .x-dot{width:8px;height:8px;border-radius:50%;background:#00c77f;box-shadow:0 0 0 4px rgba(0,199,127,.18)}
+.scf .x-gdot{width:8px;height:8px;border-radius:50%;background:#00c77f;box-shadow:0 0 0 4px rgba(0,199,127,.18)}
 .scf .x-avc h4{margin:4px 0 8px;font-size:20px}
 .scf .x-pills{display:flex;flex-wrap:wrap;gap:6px}
 .scf .x-pills span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--ch);color:var(--fg)}
@@ -267,3 +267,37 @@ html[data-scfx=dark] .scf .x-st b{color:#e9bd52}
 .scf .x-rchips a{flex:none;font-size:14px;font-weight:700;padding:7px 14px;border-radius:99px;border:1px solid var(--ln);color:var(--fg);white-space:nowrap}
 .scf .x-rchips a:hover{border-color:var(--acb);background:var(--hb)}
 .scf .x-rlab{padding:8px 16px 2px;font-size:13px;font-weight:700;color:var(--mu)}
+/* tap feedback while the next page loads */
+.x-prog{position:fixed;left:0;top:0;height:3px;width:0;z-index:100;background:linear-gradient(90deg,#d6a838,#f0c75e);opacity:0;pointer-events:none}
+html.x-busy .x-prog{opacity:1;animation:xprog 2.5s cubic-bezier(.1,.7,.2,1) forwards}
+@keyframes xprog{0%{width:0}100%{width:88%}}
+html.x-busy .scf .x-main>*:not(.x-top):not(.x-mtop){opacity:.45;transition:opacity .12s .08s}
+/* big member counters */
+.scf .x-big2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 4px}
+.scf .x-bstat{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#0d1b4a,#1d3a8a);color:#fff;min-width:0}
+.scf .x-bstat.co{background:linear-gradient(135deg,#6b4a00,#b8860b)}
+.scf .x-bstat small{font-size:13px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.04em}
+.scf .x-bstat b{font-size:34px;line-height:38px;font-weight:800;letter-spacing:-.02em}
+.scf .x-bstat em{font-style:normal;font-size:13px;font-weight:700;color:#7dffc4}
+.scf .x-bstat em.mu{color:rgba(255,255,255,.75);font-weight:600}
+@media (max-width:360px){.scf .x-bstat b{font-size:28px;line-height:32px}.scf .x-bstat{padding:12px}}
+/* hiring sub tabs */
+.scf .x-sub{display:flex;gap:8px;padding:12px 16px 0}
+.scf .x-sub a{flex:1;text-align:center;padding:9px 12px;border-radius:99px;border:1px solid var(--ln);font-weight:700;font-size:15px;color:var(--fg)}
+.scf .x-sub a.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.scf .x-sub a.urg.on{background:#d93025;border-color:#d93025;color:#fff}
+/* rank pickers on home */
+.scf .x-rpick{padding:0 16px 12px;border-bottom:1px solid var(--ln);display:grid;gap:8px}
+.scf .x-rpick .x-rlab{padding:8px 0 0}
+.scf .x-rsel select{width:100%;font-weight:700}
+/* crew tab filters */
+.scf .x-cf{border-bottom:1px solid var(--ln)}
+/* fixes: story ring no longer cut at the top; follow button sits below the cover */
+.scf .x-srow{padding-top:8px;padding-bottom:6px}
+.scf .x-prow{align-items:flex-start}
+.scf .x-pact{padding-top:52px}
+@media (max-width:700px){.scf .x-pact{padding-top:46px}}
+/* urgent job card */
+.scf .x-urgbar{display:flex;align-items:center;gap:6px;margin:6px 0 0;padding:6px 10px;border-radius:10px;background:#d93025;color:#fff;font-weight:800;font-size:13px;letter-spacing:.04em;width:max-content}
+.scf .x-hic.urg{border-left-color:#d93025}
+.scf .x-filters.x-cf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}

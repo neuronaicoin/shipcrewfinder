@@ -10,6 +10,7 @@ export type Viewer = {
   rank: string | null;
   plan: string;
   setup: boolean;
+  admin?: boolean;
 } | null;
 
 export type Author = { id: string; kind: "crew" | "company" | "official"; name: string; rank: string | null; nationality: string | null; avatar?: string | null };
@@ -43,25 +44,34 @@ export type FeedPost = {
 const POST_COLS =
   "id, author_id, author_kind, type, rank, vessel_type, location, join_text, salary, available_from, urgent, category, body, like_count, comment_count, apply_count, created_at, about_id, job_id";
 
-export const getViewer = cache(async (): Promise<Viewer> => {
+type MeRow = { user_type: string; full_name: string | null; plan: string | null; visibility: string | null; name: string | null; rank: string | null; notifications: number; messages: number; is_admin: boolean };
+
+// One database round trip for "who am I" + unread counts (fast page loads).
+const loadMe = cache(async (): Promise<{ id: string; row: MeRow } | null> => {
   const supabase = await createClient();
   const {
     data: { session },
   } = await supabase.auth.getSession();
   const user = session?.user;
   if (!user) return null;
-  const { data: p } = await supabase.from("profiles").select("user_type, full_name, plan, visibility").eq("id", user.id).maybeSingle();
-  if (!p) return null;
-  const { data: a } = await supabase.rpc("feed_authors", { ids: [user.id] });
-  const me = (a || [])[0] as { name?: string; rank?: string } | undefined;
+  const { data } = await supabase.rpc("feed_me");
+  const row = ((data || []) as MeRow[])[0];
+  return row ? { id: user.id, row } : null;
+});
+
+export const getViewer = cache(async (): Promise<Viewer> => {
+  const m = await loadMe();
+  if (!m) return null;
+  const p = m.row;
   return {
-    id: user.id,
+    id: m.id,
     type: p.user_type === "company" ? "company" : "crew",
-    userType: p.user_type as string,
-    name: (p.user_type === "company" ? me?.name : (p.full_name as string)) || (p.full_name as string) || "Member",
-    rank: me?.rank || null,
-    plan: (p.plan as string) || "free",
+    userType: p.user_type,
+    name: (p.user_type === "company" ? p.name : p.full_name) || p.full_name || "Member",
+    rank: p.rank || null,
+    plan: p.plan || "free",
     setup: p.visibility === "hidden",
+    admin: !!p.is_admin,
   };
 });
 
@@ -121,23 +131,8 @@ export async function getPost(id: string, viewer: Viewer): Promise<FeedPost | nu
 
 export const getCounts = cache(async (viewer: Viewer): Promise<{ notifications: number; messages: number }> => {
   if (!viewer) return { notifications: 0, messages: 0 };
-  const supabase = await createClient();
-  const [{ count: n }, { data: convs }] = await Promise.all([
-    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", viewer.id).eq("read", false).neq("type", "message"),
-    supabase.from("conversations").select("id").or(`p1.eq.${viewer.id},p2.eq.${viewer.id}`),
-  ]);
-  let m = 0;
-  const cids = ((convs || []) as { id: string }[]).map((c) => c.id);
-  if (cids.length) {
-    const { count } = await supabase
-      .from("messages")
-      .select("id", { count: "exact", head: true })
-      .in("conversation_id", cids)
-      .neq("sender_id", viewer.id)
-      .is("read_at", null);
-    m = count || 0;
-  }
-  return { notifications: n || 0, messages: m };
+  const m = await loadMe();
+  return { notifications: m?.row.notifications || 0, messages: m?.row.messages || 0 };
 });
 
 export type Profile = {

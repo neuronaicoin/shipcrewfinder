@@ -7,6 +7,8 @@ import { rankLabel, initials, countryName } from "@/lib/feed/constants";
 import { unstable_cache } from "next/cache";
 import { LeftNav, TabBar } from "./_ui/nav";
 import PullRefresh from "./_ui/pull-refresh";
+import NavProgress from "./_ui/nav-progress";
+import { Suspense } from "react";
 import "./scf.css";
 
 const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-manrope", display: "swap" });
@@ -55,6 +57,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <LeftNav v={nv} n={c.notifications} m={c.messages} />
         <main className="x-main">{children}</main>
         <PullRefresh />
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
         <aside className="x-right">
           <div className="x-box">
             <h3>{v?.type === "company" ? "Need crew fast?" : "Your next contract"}</h3>

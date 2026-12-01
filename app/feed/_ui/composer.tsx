@@ -23,8 +23,11 @@ export function RankSelect({ name, value, any, required, only }: { name: string;
   );
 }
 
-export default function Composer({ kind, initials, rank, autoFocus, postsLeft }: { kind: "crew" | "company"; initials: string; rank?: string | null; autoFocus?: boolean; postsLeft?: number }) {
-  const types: [string, string][] = kind === "company" ? [["hiring", "Hiring"], ["update", "Update"]] : [["available", "I’m available"], ["update", "Update"]];
+export default function Composer({ kind, initials, rank, autoFocus, postsLeft, admin }: { kind: "crew" | "company"; initials: string; rank?: string | null; autoFocus?: boolean; postsLeft?: number; admin?: boolean }) {
+  const types: [string, string][] = [
+    ...((kind === "company" ? [["hiring", "Hiring"], ["update", "Update"]] : [["available", "I’m available"], ["update", "Update"]]) as [string, string][]),
+    ...((admin ? [["official", "✓ As ShipCrewFinder"]] : []) as [string, string][]),
+  ];
   const [type, setType] = useState(types[0][0]);
   const [state, action, pending] = useActionState<FormState, FormData>(createPost, {});
   const formRef = useRef<HTMLFormElement>(null);
@@ -52,6 +55,7 @@ export default function Composer({ kind, initials, rank, autoFocus, postsLeft }:
       <input type="hidden" name="type" value={type} />
       <div className="in">
         <div className="x-av g">{initials}</div>
+        {type === "official" && <input type="hidden" name="official" value="1" />}
         <textarea ref={taRef} name="body" rows={2} maxLength={1200} placeholder={ph} aria-label="Post text" />
       </div>
       <div className="x-ptype" role="tablist">

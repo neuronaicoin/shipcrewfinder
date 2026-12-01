@@ -82,12 +82,14 @@ export default async function CrewProfile({ params }: { params: Promise<{ id: st
           <small>Vessel type</small>
           <b style={{ fontSize: 16 }}>{c.vessel || (c.kind === "yacht" ? "Yacht" : "—")}</b>
         </div>
-        {c.languages && c.languages.length > 0 && (
-          <div>
-            <small>Languages</small>
-            <b style={{ fontSize: 16 }}>{c.languages.slice(0, 4).join(", ")}</b>
-          </div>
-        )}
+        <div>
+          <small>Languages</small>
+          <b style={{ fontSize: 16 }}>{c.languages && c.languages.length ? c.languages.slice(0, 4).map((l) => l.toUpperCase()).join(", ") : "—"}</b>
+        </div>
+        <div>
+          <small>Member since</small>
+          <b style={{ fontSize: 16 }}>{c.joined ? new Date(c.joined).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : "—"}</b>
+        </div>
       </div>
 
       {full && (

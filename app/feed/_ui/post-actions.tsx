@@ -90,16 +90,16 @@ export default function PostActions(p: Props) {
   return (
     <>
       <div className="x-acts">
-        <button className={"x-ac" + (liked ? " on" : "")} onClick={like} aria-label={liked ? "Unlike" : "Like"} aria-pressed={liked}>
-          {liked ? Ico.heartF : Ico.heart}
-          {likes > 0 ? likes : ""}
-        </button>
         <Link className="x-ac" href={"/feed/post/" + p.id} aria-label="Comments">
           {Ico.cmt}
           {p.comments > 0 ? p.comments : ""}
         </Link>
         <button className={"x-ac sv" + (saved ? " on" : "")} onClick={save} aria-label={saved ? "Remove from saved" : "Save"} aria-pressed={saved}>
           {saved ? Ico.saveF : Ico.save}
+        </button>
+        <button className={"x-ac" + (liked ? " on" : "")} onClick={like} aria-label={liked ? "Unlike" : "Like"} aria-pressed={liked}>
+          {liked ? Ico.heartF : Ico.heart}
+          {likes > 0 ? likes : ""}
         </button>
         <button className="x-ac" onClick={share} aria-label="Share">
           {Ico.share}
