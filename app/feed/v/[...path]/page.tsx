@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Head from "../../_ui/head";
+import FrameLinks from "../../_ui/frame-links";
 
 export const dynamic = "force-dynamic";
 
@@ -121,6 +122,7 @@ export default async function Wrapped({ params, searchParams }: { params: Promis
       <div className="x-frame">
         <Page params={Promise.resolve(m.params)} searchParams={Promise.resolve(sp)} />
       </div>
+      <FrameLinks />
     </>
   );
 }
