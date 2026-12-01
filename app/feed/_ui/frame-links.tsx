@@ -22,6 +22,51 @@ function mapHref(h: string | null): string | null {
   return p + (s ? "?" + s : "") + u.hash;
 }
 
+const lum = (c: string) => {
+  const m = c.match(/[\d.]+/g);
+  if (!m) return null;
+  const v = m.slice(0, 3).map((x) => {
+    const n = +x / 255;
+    return n <= 0.03928 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+};
+const solid = (c: string) => c && c !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(c);
+
+// Old pages were drawn for a dark background; any text that ends up too faint on the app's colours is made readable.
+function fixContrast(root: Element) {
+  const dark = document.documentElement.getAttribute("data-scfx") === "dark";
+  root.querySelectorAll<HTMLElement>("[data-cfix]").forEach((el) => {
+    el.style.color = "";
+    el.removeAttribute("data-cfix");
+  });
+  root.querySelectorAll<HTMLElement>("*").forEach((el) => {
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent || "").trim().length > 0)) return;
+    if (!el.getClientRects().length) return;
+    const cs = getComputedStyle(el);
+    let b: HTMLElement | null = el;
+    let bg = "";
+    while (b) {
+      const bcs = getComputedStyle(b);
+      if (bcs.backgroundImage !== "none" && b !== root) return;
+      if (solid(bcs.backgroundColor)) {
+        bg = bcs.backgroundColor;
+        // translucent tint: judge against the page colour
+        if (/rgba/.test(bg) && +(bg.match(/[\d.]+/g) || [])[3] < 0.5) bg = dark ? "rgb(0,0,0)" : "rgb(255,255,255)";
+        break;
+      }
+      b = b.parentElement;
+    }
+    if (!bg) bg = dark ? "rgb(0,0,0)" : "rgb(255,255,255)";
+    const l1 = lum(cs.color), l2 = lum(bg);
+    if (l1 == null || l2 == null) return;
+    if ((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05) >= 3.2) return;
+    const bgDark = l2 < 0.25;
+    el.style.color = bgDark ? "#e7e9ea" : "#0f1419";
+    el.setAttribute("data-cfix", "1");
+  });
+}
+
 export default function FrameLinks() {
   const router = useRouter();
   useEffect(() => {
@@ -33,6 +78,15 @@ export default function FrameLinks() {
         if (to) a.setAttribute("href", to);
       });
     fix();
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const recheck = () => {
+      clearTimeout(t);
+      t = setTimeout(() => fixContrast(root), 120);
+    };
+    recheck();
+    const mt = new MutationObserver(recheck);
+    mt.observe(document.documentElement, { attributes: true, attributeFilter: ["data-scfx"] });
+    mt.observe(root, { subtree: true, childList: true });
     const mo = new MutationObserver(fix);
     mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["href"] });
     const onClick = (e: Event) => {
@@ -50,6 +104,8 @@ export default function FrameLinks() {
     root.addEventListener("click", onClick, true);
     return () => {
       mo.disconnect();
+      mt.disconnect();
+      clearTimeout(t);
       root.removeEventListener("click", onClick, true);
     };
   }, [router]);

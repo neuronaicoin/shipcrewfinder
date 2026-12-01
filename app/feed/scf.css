@@ -86,11 +86,11 @@ html[data-scfx=dark] .scf{--bg:#000;--fg:#e7e9ea;--ink:#e7e9ea;--mu:#71767b;--ln
 .scf .x-card:hover{background:var(--hv)}
 .scf .x-card h4{font-size:17px;line-height:22px;font-weight:800;margin-bottom:2px}
 .x-meta{display:flex;gap:2px 14px;flex-wrap:wrap;font-size:14px;color:var(--mu)}.x-meta b{color:var(--fg)}
-.x-acts{display:flex;align-items:center;gap:2px;margin:6px 0 2px -8px;flex-wrap:wrap;color:var(--mu)}
-.scf .x-ac{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 8px;border-radius:99px;border:0;background:none;color:var(--mu);font-size:13px;cursor:pointer}
+.x-acts{display:flex;align-items:center;justify-content:space-between;gap:6px;max-width:460px;margin:8px 0 2px -8px;color:var(--mu)}
+.scf .x-ac{display:inline-flex;align-items:center;gap:5px;height:38px;min-width:44px;padding:0 10px;border-radius:99px;border:0;background:none;color:var(--mu);font-size:13px;cursor:pointer}
 .scf .x-ac:hover{background:var(--ch)}.scf .x-ac svg{width:18px;height:18px}
 .scf .x-ac.on{color:#f91880}.scf .x-ac.sv.on{color:var(--ac)}
-.x-acts>.x-btn{margin-left:auto}
+.x-acts>.x-btn{margin-left:0}
 .x-av{width:40px;height:40px;border-radius:50%;background:var(--ch);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;color:var(--fg)}
 .x-av svg{width:22px;height:22px}.x-av.g{background:#d6a838;color:#0d1b4a}.x-av.n{background:#0d1b4a;color:#e2b54d}.x-av.xl{width:72px;height:72px;font-size:22px}.x-av.sm{width:32px;height:32px;font-size:12px}
 /* lists */
@@ -174,9 +174,13 @@ details.x-det>summary{list-style:none;cursor:pointer}details.x-det>summary::-web
  .scf .x-ask b{font-size:15px;line-height:19px;font-weight:700}.scf .x-ask small{font-size:13px;line-height:17px}
  .x-askic{width:36px;height:36px}.x-askic svg{width:18px;height:18px}.scf .x-askb{padding:7px 12px;font-size:13px}
  .x-comp textarea{font-size:18px}
- .x-acts>.x-btn{margin-left:auto}}
+ .x-acts>.x-btn{margin-left:0}}
 @media (max-width:360px){.x-pick,.x-extra{grid-template-columns:minmax(0,1fr)}.scf .x-ac{padding:0 5px}.scf .x-ask small{display:none}}
 @media (prefers-reduced-motion:reduce){.scf *{transition:none!important}}
 /* embedded old pages: their own site header, footer and "back to homepage" links are replaced by the app frame */
 .x-frame header:has(a[href="/"]),.x-frame header:has(a[href="/feed"]),.x-frame header.top,.x-frame header.scf-top,.x-frame nav.scf-nav,.x-frame footer,.x-frame a.back,.x-frame a[class$="-back"]{display:none!important}
 .x-frame{overflow-x:hidden;max-width:100%}
+
+/* old pages inside the app use the app's colours (light and dark) */
+.scf .x-frame{--navy:#fff;--navy2:#f7f9f9;--ink:#fff;--tx:#0f1419;--tx2:#536471;--tx3:#6b7a88;--gold:#946800;--gold2:#7a5600;--line:rgba(148,104,0,.25);--line2:#eff3f4;--grn:#00875a;--red:#d93025;--background:#fff;--foreground:#0f1419;background:var(--bg);color:var(--fg)}
+html[data-scfx=dark] .scf .x-frame{--navy:#000;--navy2:#16181c;--ink:#0b0d10;--tx:#e7e9ea;--tx2:#a8b3bd;--tx3:#8b98a5;--gold:#e2b54d;--gold2:#d6a838;--line:rgba(226,181,77,.22);--line2:#2f3336;--grn:#3ccf91;--red:#ff6b5f;--background:#000;--foreground:#e7e9ea}
