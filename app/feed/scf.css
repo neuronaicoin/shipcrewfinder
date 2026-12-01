@@ -314,3 +314,5 @@ html.x-busy .scf .x-main>*:not(.x-top):not(.x-mtop){opacity:.45;transition:opaci
 .scf .x-editb{margin-top:4px}
 .scf .x-editf{margin-top:10px;display:grid;gap:8px}
 .scf .x-editf textarea{width:100%;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--fg);resize:vertical}
+/* pull to refresh: the page itself never slides down (top bar stays fixed), only the data refreshes */
+html:has(.scf),html:has(.scf) body{overscroll-behavior-y:none}

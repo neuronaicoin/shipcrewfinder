@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { haptic } from "@/lib/feed/haptic";
 
 // Pull down at the top of any app page to refresh it (works the same on iPhone and Android).
 export default function PullRefresh() {
@@ -33,6 +34,7 @@ export default function PullRefresh() {
       if (cur.current >= 64) {
         setBusy(true);
         setPull(56);
+        haptic(10);
         router.refresh();
         setTimeout(() => {
           setBusy(false);

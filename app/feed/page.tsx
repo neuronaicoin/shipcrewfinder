@@ -131,7 +131,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           <input type="hidden" name="tab" value="crew" />
           <select name="kind" defaultValue={kind} className="x-fsel" aria-label="Ship or yacht">
             <option value="">Ship and yacht crew</option>
-            <option value="seafarer">Merchant ships</option>
+            <option value="seafarer">Ships</option>
             <option value="yacht">Yachts</option>
           </select>
           <RankSelect name="rank" value={rank} any="All ranks" only={kind === "yacht" ? "yacht" : kind === "seafarer" ? "ship" : undefined} />
@@ -236,7 +236,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           <AutoForm action={isC ? "/feed" : "/feed/jobs"} className="x-rsel">
             {isC && <input type="hidden" name="tab" value="crew" />}
             {isC && <input type="hidden" name="kind" value="seafarer" />}
-            <RankSelect name="rank" any="🚢 Merchant ships: choose rank" only="ship" />
+            <RankSelect name="rank" any="🚢 Ships: choose rank" only="ship" />
           </AutoForm>
           <AutoForm action={isC ? "/feed" : "/feed/jobs"} className="x-rsel">
             {isC && <input type="hidden" name="tab" value="crew" />}
