@@ -343,3 +343,9 @@ html:has(.scf),html:has(.scf) body{overscroll-behavior-y:none}
 .scf .x-main:has(.x-wide){width:1040px;max-width:100%}
 @media(max-width:1280px){.scf .x-main:has(.x-wide){width:auto;flex:1;min-width:0}}
 .scf .x-frame.x-wide .wrap{max-width:100%}
+/* full-width layout on desktop: columns fill the screen instead of floating in the middle */
+.scf .x-main{flex:1 1 auto;width:auto;min-width:0}
+@media (min-width:1400px){.scf .x-left{width:300px;padding-left:24px}.scf .x-right{width:400px}}
+@media (min-width:1700px){.scf .x-left{width:340px;padding-left:40px}.scf .x-right{width:440px;padding-right:40px}}
+.scf .x-main:has(.x-wide){width:auto}
+.scf .x-pimg img,.scf img.x-pimg{max-height:560px;object-fit:cover}
