@@ -112,7 +112,7 @@ export async function createPost(_: FormState, form: FormData): Promise<FormStat
     if (/no_links/.test(error.message)) return { error: "Links and email addresses are not allowed in posts." };
     return { error: "Could not post. Please try again." };
   }
-  revalidatePath("/app");
+  revalidatePath("/feed");
   return { ok: true, at: Date.now() };
 }
 
@@ -121,9 +121,9 @@ export async function deletePost(form: FormData): Promise<void> {
   if (!user) return;
   const id = s(form, "id", 60);
   await supabase.from("feed_posts").update({ deleted_at: new Date().toISOString() }).eq("id", id).eq("author_id", user.id);
-  revalidatePath("/app");
+  revalidatePath("/feed");
   const back = s(form, "back", 100);
-  if (back.startsWith("/app")) redirect(back);
+  if (back.startsWith("/feed")) redirect(back);
 }
 
 export async function toggleLike(id: string): Promise<{ liked: boolean; count: number } | { error: string }> {
@@ -135,7 +135,7 @@ export async function toggleLike(id: string): Promise<{ liked: boolean; count: n
   const { data: p } = await supabase.from("feed_posts").select("like_count, author_id").eq("id", id).maybeSingle();
   if (!ex && p?.author_id && p.author_id !== user.id) {
     await supabase.from("notifications").insert({
-      user_id: p.author_id, type: "feed_like", title: "Someone liked your post", message: "Your post got a new like.", link: "/app/post/" + id, read: false,
+      user_id: p.author_id, type: "feed_like", title: "Someone liked your post", message: "Your post got a new like.", link: "/feed/post/" + id, read: false,
     });
   }
   return { liked: !ex, count: (p?.like_count as number) || 0 };
@@ -164,10 +164,10 @@ export async function addComment(_: FormState, form: FormData): Promise<FormStat
   const { data: p } = await supabase.from("feed_posts").select("author_id").eq("id", id).maybeSingle();
   if (p?.author_id && p.author_id !== user.id) {
     await supabase.from("notifications").insert({
-      user_id: p.author_id, type: "feed_comment", title: "New comment on your post", message: body.slice(0, 90), link: "/app/post/" + id, read: false,
+      user_id: p.author_id, type: "feed_comment", title: "New comment on your post", message: body.slice(0, 90), link: "/feed/post/" + id, read: false,
     });
   }
-  revalidatePath("/app/post/" + id);
+  revalidatePath("/feed/post/" + id);
   return { ok: true, at: Date.now() };
 }
 
@@ -177,7 +177,7 @@ export async function deleteComment(form: FormData): Promise<void> {
   const id = s(form, "id", 60);
   const post = s(form, "post", 60);
   await supabase.from("feed_comments").update({ deleted_at: new Date().toISOString() }).eq("id", id).eq("author_id", user.id);
-  revalidatePath("/app/post/" + post);
+  revalidatePath("/feed/post/" + post);
 }
 
 // ─────────────────────────────── Apply ───────────────────────────────
@@ -193,7 +193,7 @@ export async function applyToPost(id: string): Promise<{ ok: true } | { error: s
     const who = (profile.full_name as string) || "A seafarer";
     await supabase.from("notifications").insert({
       user_id: post.author_id, type: "job_application", title: "New application",
-      message: `${who} applied for ${rankLabel(post.rank as string)}.`, link: "/app/post/" + id, read: false,
+      message: `${who} applied for ${rankLabel(post.rank as string)}.`, link: "/feed/post/" + id, read: false,
     });
     const companyId = post.author_id as string;
     after(async () => {
@@ -204,14 +204,14 @@ export async function applyToPost(id: string): Promise<{ ok: true } | { error: s
           await mail(
             c.email as string,
             `New application: ${rankLabel(post.rank as string)} — ShipCrewFinder`,
-            `<div style="font-family:Arial,sans-serif;max-width:560px"><h2 style="color:#0d1030">New application</h2><p><b>${who.replace(/</g, "")}</b> applied for your <b>${rankLabel(post.rank as string)}</b> post.</p><p><a href="https://shipcrewfinder.com/app/post/${id}">See applicants</a></p></div>`,
-            `${who} applied for your ${rankLabel(post.rank as string)} post. See applicants: https://shipcrewfinder.com/app/post/${id}`
+            `<div style="font-family:Arial,sans-serif;max-width:560px"><h2 style="color:#0d1030">New application</h2><p><b>${who.replace(/</g, "")}</b> applied for your <b>${rankLabel(post.rank as string)}</b> post.</p><p><a href="https://shipcrewfinder.com/feed/post/${id}">See applicants</a></p></div>`,
+            `${who} applied for your ${rankLabel(post.rank as string)} post. See applicants: https://shipcrewfinder.com/feed/post/${id}`
           );
         }
       } catch { /* silent */ }
     });
   }
-  revalidatePath("/app/me");
+  revalidatePath("/feed/me");
   return { ok: true };
 }
 
@@ -223,8 +223,8 @@ export async function setAvailability(form: FormData): Promise<void> {
   const avail = ["immediate", "1-3_months", "3+_months"].includes(value) ? value : "immediate";
   const table = profile.user_type === "yacht" ? "yacht_details" : "seafarer_details";
   await supabase.from(table).update({ availability: avail }).eq("id", user.id);
-  revalidatePath("/app/me");
-  revalidatePath("/app");
+  revalidatePath("/feed/me");
+  revalidatePath("/feed");
 }
 
 export async function updateBasics(form: FormData): Promise<void> {
@@ -250,25 +250,25 @@ export async function updateBasics(form: FormData): Promise<void> {
       if (Object.keys(upd).length) await supabase.from("seafarer_details").update(upd).eq("id", user.id);
     }
   }
-  revalidatePath("/app/me");
-  redirect("/app/me?saved=1");
+  revalidatePath("/feed/me");
+  redirect("/feed/me?saved=1");
 }
 
 export async function uploadCv(form: FormData): Promise<void> {
   const { supabase, user, profile } = await me();
   if (!user || !profile) redirect("/login");
   const file = form.get("cv") as File | null;
-  if (!file || file.size === 0) redirect("/app/me?cv=empty");
-  if (file.size > 5 * 1024 * 1024) redirect("/app/me?cv=big");
-  if (file.type !== "application/pdf") redirect("/app/me?cv=type");
+  if (!file || file.size === 0) redirect("/feed/me?cv=empty");
+  if (file.size > 5 * 1024 * 1024) redirect("/feed/me?cv=big");
+  if (file.type !== "application/pdf") redirect("/feed/me?cv=type");
   const fileName = `${user.id}-${Date.now()}.pdf`;
   const { error } = await supabase.storage.from("cvs").upload(fileName, file, { upsert: true, contentType: "application/pdf" });
-  if (error) redirect("/app/me?cv=failed");
+  if (error) redirect("/feed/me?cv=failed");
   const { data: { publicUrl } } = supabase.storage.from("cvs").getPublicUrl(fileName);
   const table = profile.user_type === "yacht" ? "yacht_details" : "seafarer_details";
   await supabase.from(table).update({ cv_url: publicUrl }).eq("id", user.id);
-  revalidatePath("/app/me");
-  redirect("/app/me?cv=ok");
+  revalidatePath("/feed/me");
+  redirect("/feed/me?cv=ok");
 }
 
 export async function addDoc(form: FormData): Promise<void> {
@@ -277,17 +277,17 @@ export async function addDoc(form: FormData): Promise<void> {
   const docType = s(form, "docType", 40) || "other";
   const name = s(form, "name", 80) || docType;
   const expiry = s(form, "expiry", 12);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(expiry)) redirect("/app/me?doc=date#docs");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(expiry)) redirect("/feed/me?doc=date#docs");
   await supabase.from("crew_documents").insert({ user_id: user.id, doc_type: docType, name, expiry_date: expiry, source: "app" });
-  revalidatePath("/app/me");
-  redirect("/app/me?doc=ok#docs");
+  revalidatePath("/feed/me");
+  redirect("/feed/me?doc=ok#docs");
 }
 
 export async function removeDoc(form: FormData): Promise<void> {
   const { supabase, user } = await me();
   if (!user) return;
   await supabase.from("crew_documents").delete().eq("id", s(form, "id", 60)).eq("user_id", user.id);
-  revalidatePath("/app/me");
+  revalidatePath("/feed/me");
 }
 
 export async function toggleAlert(form: FormData): Promise<void> {
@@ -299,8 +299,8 @@ export async function toggleAlert(form: FormData): Promise<void> {
   const { data: ex } = await supabase.from("job_alerts").select("id, active").eq("user_id", user.id).eq("rank", rank).maybeSingle();
   if (ex) await supabase.from("job_alerts").update({ active: !ex.active }).eq("id", ex.id);
   else if (email) await supabase.from("job_alerts").insert({ user_id: user.id, rank, email, active: true });
-  revalidatePath("/app/me");
-  revalidatePath("/app/jobs");
+  revalidatePath("/feed/me");
+  revalidatePath("/feed/jobs");
 }
 
 // ─────────────────────────────── Company plan request ───────────────────────────────
@@ -319,7 +319,7 @@ export async function requestPlan(form: FormData): Promise<void> {
     `<div style="font-family:Arial,sans-serif;max-width:560px"><h2 style="color:#0d1030">New plan request</h2><p><b>Company:</b> ${company.replace(/</g, "")}</p><p><b>Email:</b> ${email}</p><p><b>Plan:</b> ${label}</p><p><b>Why:</b> ${reason || "-"}</p><p style="color:#888;font-size:12px">Reply to send payment details to the company.</p></div>`,
     `Company: ${company}\nEmail: ${email}\nPlan: ${label}\nWhy: ${reason}`
   );
-  redirect("/app/me?requested=" + plan);
+  redirect("/feed/me?requested=" + plan);
 }
 
 // ─────────────────────────────── Messages ───────────────────────────────
@@ -329,10 +329,10 @@ export async function startChat(form: FormData): Promise<void> {
   const { supabase, user } = await me();
   if (!user) redirect("/login");
   const to = s(form, "to", 60);
-  if (!to || to === user.id) redirect("/app/messages");
+  if (!to || to === user.id) redirect("/feed/messages");
   const { data: target } = await supabase.rpc("feed_authors", { ids: [to] });
   const t = ((target || []) as { kind: string }[])[0];
-  if (!t) redirect("/app/messages");
+  if (!t) redirect("/feed/messages");
   const [{ data: mine }, { data: existingConv }] = await Promise.all([
     supabase.from("profiles").select("user_type").eq("id", user.id).single(),
     supabase.from("conversations").select("id").eq("p1", orderPair(user.id, to)[0]).eq("p2", orderPair(user.id, to)[1]).maybeSingle(),
@@ -344,7 +344,7 @@ export async function startChat(form: FormData): Promise<void> {
       supabase.from("company_profile_views").select("id").eq("company_id", user.id).eq("crew_id", to).eq("month_key", month).maybeSingle(),
       supabase.from("feed_applications").select("post_id, feed_posts!inner(author_id)").eq("crew_id", to).eq("feed_posts.author_id", user.id).limit(1),
     ]);
-    if (!viewed && !(applied && applied.length)) redirect("/app/crew/" + to);
+    if (!viewed && !(applied && applied.length)) redirect("/feed/crew/" + to);
   }
   const [p1, p2] = orderPair(user.id, to);
   const { data: ex } = await supabase.from("conversations").select("id").eq("p1", p1).eq("p2", p2).maybeSingle();
@@ -353,8 +353,8 @@ export async function startChat(form: FormData): Promise<void> {
     const { data: c } = await supabase.from("conversations").insert({ p1, p2 }).select("id").single();
     id = c?.id as string | undefined;
   }
-  if (!id) redirect("/app/messages?err=1");
-  redirect("/app/messages/" + id);
+  if (!id) redirect("/feed/messages?err=1");
+  redirect("/feed/messages/" + id);
 }
 
 export async function sendChat(_: FormState, form: FormData): Promise<FormState> {
@@ -370,9 +370,9 @@ export async function sendChat(_: FormState, form: FormData): Promise<FormState>
   const { error } = await supabase.from("messages").insert({ conversation_id: conv, sender_id: user.id, body });
   if (error) return { error: "Could not send. Please try again." };
   await supabase.from("conversations").update({ last_message_at: new Date().toISOString(), last_message_preview: body.slice(0, 80) }).eq("id", conv);
-  await supabase.from("notifications").insert({ user_id: other, type: "message", title: "💬 New message", message: body.slice(0, 90), link: "/app/messages/" + conv, read: false });
+  await supabase.from("notifications").insert({ user_id: other, type: "message", title: "💬 New message", message: body.slice(0, 90), link: "/feed/messages/" + conv, read: false });
   await supabase.rpc("purge_old_messages");
-  revalidatePath("/app/messages/" + conv);
+  revalidatePath("/feed/messages/" + conv);
   return { ok: true, at: Date.now() };
 }
 
@@ -380,5 +380,5 @@ export async function markAllRead(): Promise<void> {
   const { supabase, user } = await me();
   if (!user) return;
   await supabase.from("notifications").update({ read: true }).eq("user_id", user.id).eq("read", false).neq("type", "message");
-  revalidatePath("/app", "layout");
+  revalidatePath("/feed", "layout");
 }

@@ -17,7 +17,7 @@ export default async function CrewProfile({ params }: { params: Promise<{ id: st
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const v = await getViewer();
-  if (v && v.id === id) redirect("/app/me");
+  if (v && v.id === id) redirect("/feed/me");
   const supabase = await createClient();
   const { data: cd } = await supabase.rpc("feed_crew_card", { p_id: id });
   const c = ((cd || []) as Card[])[0];
@@ -53,7 +53,7 @@ export default async function CrewProfile({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <Head title="Crew profile" back={v?.type === "company" ? "/app/crew" : "/app"} />
+      <Head title="Crew profile" back={v?.type === "company" ? "/feed/crew" : "/feed"} />
       <div className="x-pad">
         <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
           <div className="x-av xl">{full ? initials(full.name) : initials(title)}</div>

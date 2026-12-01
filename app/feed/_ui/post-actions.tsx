@@ -58,7 +58,7 @@ export default function PostActions(p: Props) {
     });
   };
   const share = async () => {
-    const url = location.origin + "/app/post/" + p.id;
+    const url = location.origin + "/feed/post/" + p.id;
     try {
       if (navigator.share) await navigator.share({ url, title: "ShipCrewFinder" });
       else {
@@ -94,7 +94,7 @@ export default function PostActions(p: Props) {
           {liked ? Ico.heartF : Ico.heart}
           {likes > 0 ? likes : ""}
         </button>
-        <Link className="x-ac" href={"/app/post/" + p.id} aria-label="Comments">
+        <Link className="x-ac" href={"/feed/post/" + p.id} aria-label="Comments">
           {Ico.cmt}
           {p.comments > 0 ? p.comments : ""}
         </Link>
@@ -106,19 +106,19 @@ export default function PostActions(p: Props) {
         </button>
         {p.primary === "apply" &&
           (applied ? (
-            <Link className="x-btn sm ok" href={"/app/post/" + p.id}>Applied ✓</Link>
+            <Link className="x-btn sm ok" href={"/feed/post/" + p.id}>Applied ✓</Link>
           ) : (
             <button className="x-btn sm gd" onClick={apply} disabled={pending}>
               {pending ? "Sending…" : "Apply now"}
             </button>
           ))}
         {p.primary === "applicants" && (
-          <Link className="x-btn sm ln" href={"/app/post/" + p.id + "#applicants"}>
+          <Link className="x-btn sm ln" href={"/feed/post/" + p.id + "#applicants"}>
             Applicants ({p.applyCount})
           </Link>
         )}
         {(p.primary === "offer" || p.primary === "contact") && p.authorId && (
-          <Link className="x-btn sm gd" href={"/app/crew/" + p.authorId}>
+          <Link className="x-btn sm gd" href={"/feed/crew/" + p.authorId}>
             {p.primary === "offer" ? "View profile" : "Contact"}
           </Link>
         )}

@@ -40,8 +40,8 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      <Head title={p.type === "hiring" ? "Job" : "Post"} back="/app" />
-      <PostCard p={p} v={v} full back="/app" />
+      <Head title={p.type === "hiring" ? "Job" : "Post"} back="/feed" />
+      <PostCard p={p} v={v} full back="/feed" />
       {mine && p.type === "hiring" && (
         <section id="applicants">
           <div className="x-sec">
@@ -54,7 +54,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
               {applicants.map((a) => {
                 const x = amap.get(a.crew_id);
                 return (
-                  <Link key={a.crew_id} className="x-item" href={"/app/crew/" + a.crew_id}>
+                  <Link key={a.crew_id} className="x-item" href={"/feed/crew/" + a.crew_id}>
                     <div className="x-av">{initials(x?.name)}</div>
                     <div className="bd">
                       <b>{x?.name || "Seafarer"}</b>

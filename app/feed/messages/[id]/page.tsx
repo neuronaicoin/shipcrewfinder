@@ -24,7 +24,7 @@ export default async function Chat({ params }: { params: Promise<{ id: string }>
   const list = (msgs || []) as { id: string; sender_id: string; body: string; created_at: string }[];
   return (
     <>
-      <Head title={o?.name || "Chat"} back="/app/messages" />
+      <Head title={o?.name || "Chat"} back="/feed/messages" />
       <div className="x-chat">
         {list.length === 0 && <p style={{ color: "var(--mu)", textAlign: "center" }}>Say hello. Keep it professional — links and emails are blocked.</p>}
         {list.map((m) => (

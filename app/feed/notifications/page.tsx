@@ -10,11 +10,11 @@ export const dynamic = "force-dynamic";
 
 // Old notification links pointed at pages that now live inside the app; map them so nothing opens an old screen.
 function appLink(l?: string | null): string {
-  if (!l) return "/app";
-  if (l.startsWith("/app")) return l;
-  if (l.startsWith("/messages/")) return "/app" + l;
-  if (l.startsWith("/messages")) return "/app/messages";
-  if (l.startsWith("/dashboard") || l.startsWith("/profile")) return "/app/me";
+  if (!l) return "/feed";
+  if (l.startsWith("/feed")) return l;
+  if (l.startsWith("/messages/")) return "/feed" + l;
+  if (l.startsWith("/messages")) return "/feed/messages";
+  if (l.startsWith("/dashboard") || l.startsWith("/profile")) return "/feed/me";
   return l;
 }
 

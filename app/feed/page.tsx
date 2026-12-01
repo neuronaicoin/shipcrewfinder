@@ -51,7 +51,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
       /* never affects the page */
     }
   });
-  const q = (t: string) => (t === "for" ? "/app" : "/app?tab=" + t);
+  const q = (t: string) => (t === "for" ? "/feed" : "/feed?tab=" + t);
   const last = posts[posts.length - 1];
 
   return (
@@ -107,7 +107,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
         <PostCard key={p.id} p={p} v={v} back={q(tab)} />
       ))}
       {posts.length === 25 && last && (
-        <Link className="x-more" href={(tab === "for" ? "/app?" : "/app?tab=" + tab + "&") + "before=" + encodeURIComponent(last.created_at)}>
+        <Link className="x-more" href={(tab === "for" ? "/feed?" : "/feed?tab=" + tab + "&") + "before=" + encodeURIComponent(last.created_at)}>
           Show older posts
         </Link>
       )}

@@ -45,7 +45,7 @@ export async function openCv(companyId: string, crewId: string, crewEmail: strin
     try {
       await supabase.from("notifications").insert({
         user_id: crewId, type: "profile_view", title: "👀 " + label + " viewed your profile",
-        message: "A verified company opened your full profile on ShipCrewFinder today.", link: "/app/notifications", read: false,
+        message: "A verified company opened your full profile on ShipCrewFinder today.", link: "/feed/notifications", read: false,
       });
       if (crewEmail) {
         const admin = createAdminClient();

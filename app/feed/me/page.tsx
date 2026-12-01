@@ -91,8 +91,8 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
           </div>
         </div>
         <div style={{ padding: "14px 16px 0", display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Link className="x-btn gd" href="/app?compose=1#compose">Post a job</Link>
-          <Link className="x-btn ln" href="/app/crew">Find crew</Link>
+          <Link className="x-btn gd" href="/feed?compose=1#compose">Post a job</Link>
+          <Link className="x-btn ln" href="/feed/crew">Find crew</Link>
           <Link className="x-btn ln" href="/fleet">My Fleet</Link>
         </div>
         <div className="x-sec" id="plan">Plan</div>
@@ -115,13 +115,13 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
         <div className="x-sec">My job posts</div>
         {jobs.length === 0 && <p className="x-pad" style={{ margin: 0, color: "var(--mu)" }}>No job posts yet.</p>}
         {jobs.map((p) => (
-          <PostCard key={p.id} p={p} v={v} back="/app/me" />
+          <PostCard key={p.id} p={p} v={v} back="/feed/me" />
         ))}
         {myPosts.filter((p) => p.type !== "hiring").length > 0 && (
           <>
             <div className="x-sec">Other posts</div>
             {myPosts.filter((p) => p.type !== "hiring").map((p) => (
-              <PostCard key={p.id} p={p} v={v} back="/app/me" />
+              <PostCard key={p.id} p={p} v={v} back="/feed/me" />
             ))}
           </>
         )}
@@ -209,7 +209,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
         ))}
       </form>
       <p style={{ color: "var(--mu)", fontSize: 13, padding: "8px 16px 0", margin: 0 }}>
-        Companies searching for your rank see this. To show up in the feed too, <Link href="/app?compose=1#compose" style={{ fontWeight: 800, color: "var(--gd2)" }}>post that you’re available</Link>.
+        Companies searching for your rank see this. To show up in the feed too, <Link href="/feed?compose=1#compose" style={{ fontWeight: 800, color: "var(--gd2)" }}>post that you’re available</Link>.
       </p>
 
       <div className="x-sec">
@@ -219,7 +219,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
         {((apps || []) as { post_id: string; created_at: string }[]).map((a) => {
           const p = byId.get(a.post_id);
           return p ? (
-            <Link key={a.post_id} className="x-item" href={"/app/post/" + a.post_id}>
+            <Link key={a.post_id} className="x-item" href={"/feed/post/" + a.post_id}>
               <div className="x-av n">{initials(p.author.name)}</div>
               <div className="bd">
                 <b>{rankLabel(p.rank)}</b>
@@ -325,7 +325,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
           <div className="x-sec">Saved posts</div>
           {((saves || []) as { post_id: string }[]).map((x) => {
             const p = byId.get(x.post_id);
-            return p ? <PostCard key={x.post_id} p={p} v={v} back="/app/me" /> : null;
+            return p ? <PostCard key={x.post_id} p={p} v={v} back="/feed/me" /> : null;
           })}
         </>
       )}
@@ -333,7 +333,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
       <div className="x-sec">My posts</div>
       {myPosts.length === 0 && <p className="x-pad" style={{ margin: 0, color: "var(--mu)" }}>You have not posted yet.</p>}
       {myPosts.map((p) => (
-        <PostCard key={p.id} p={p} v={v} back="/app/me" />
+        <PostCard key={p.id} p={p} v={v} back="/feed/me" />
       ))}
 
       <details className="x-det">

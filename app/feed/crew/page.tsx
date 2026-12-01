@@ -27,13 +27,13 @@ export default async function CrewPage({ searchParams }: { searchParams: Promise
   const access = isC ? getPlanAccess(v!.plan as never) : null;
   const q = (p: number) => {
     const u = new URLSearchParams({ ...(rank ? { rank } : {}), ...(nat ? { nat } : {}), ...(now ? { now: "1" } : {}), ...(p ? { page: String(p) } : {}) });
-    return "/app/crew" + (u.toString() ? "?" + u.toString() : "");
+    return "/feed/crew" + (u.toString() ? "?" + u.toString() : "");
   };
 
   return (
     <>
       <Head title="Find crew">
-        <AutoForm action="/app/crew" className="x-filters">
+        <AutoForm action="/feed/crew" className="x-filters">
           <RankSelect name="rank" value={rank} any="All ranks" />
           <select name="nat" defaultValue={nat} className="x-fsel" aria-label="Nationality">
             <option value="">All nationalities</option>
@@ -49,7 +49,7 @@ export default async function CrewPage({ searchParams }: { searchParams: Promise
               Available now
             </label>
             {(rank || nat || now) && (
-              <Link className="x-chip" href="/app/crew">
+              <Link className="x-chip" href="/feed/crew">
                 Clear
               </Link>
             )}
@@ -63,7 +63,7 @@ export default async function CrewPage({ searchParams }: { searchParams: Promise
       )}
       {isC && access && !access.canSearchCrew && (
         <div className="x-note gd">
-          Opening full crew profiles is part of the Pro and Fleet plans. <Link href="/app/me#plan" style={{ textDecoration: "underline", fontWeight: 800 }}>Request a plan</Link>
+          Opening full crew profiles is part of the Pro and Fleet plans. <Link href="/feed/me#plan" style={{ textDecoration: "underline", fontWeight: 800 }}>Request a plan</Link>
         </div>
       )}
       {isC && access?.canSearchCrew && access.cvViewLimit !== null && <div className="x-note">Your plan includes {access.cvViewLimit} full profile views a month. Re-opening a profile you already opened this month is free.</div>}
@@ -74,7 +74,7 @@ export default async function CrewPage({ searchParams }: { searchParams: Promise
           </div>
         )}
         {rows.map((r) => (
-          <Link key={r.id} className="x-item" href={"/app/crew/" + r.id}>
+          <Link key={r.id} className="x-item" href={"/feed/crew/" + r.id}>
             <div className="x-av">{r.name ? initials(r.name) : initials(rankLabel(r.rank))}</div>
             <div className="bd">
               <b>

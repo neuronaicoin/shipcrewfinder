@@ -52,7 +52,7 @@ export default async function Messages() {
         {convs.map((c) => {
           const o = amap.get(c.p1 === v.id ? c.p2 : c.p1);
           return (
-            <Link key={c.id} className="x-item" href={"/app/messages/" + c.id}>
+            <Link key={c.id} className="x-item" href={"/feed/messages/" + c.id}>
               <div className={"x-av" + (o?.kind === "company" ? " n" : "")}>{initials(o?.name)}</div>
               <div className="bd">
                 <b>{o?.name || "Member"}</b>

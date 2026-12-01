@@ -59,7 +59,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 : "Show companies you are available. They contact you directly, 0% commission."}
             </p>
             <div style={{ padding: "0 16px 14px" }}>
-              <Link className="x-btn sm" href={v ? "/app?compose=1#compose" : "/signup"}>
+              <Link className="x-btn sm" href={v ? "/feed?compose=1#compose" : "/signup"}>
                 {v ? (v.type === "company" ? "Post a job" : "I’m available") : "Join free"}
               </Link>
             </div>
@@ -68,7 +68,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <div className="x-box">
               <h3>Hiring now</h3>
               {r.top.map(([rank, n]) => (
-                <Link key={rank} className="x-trow" href={"/app/jobs?rank=" + encodeURIComponent(rank)}>
+                <Link key={rank} className="x-trow" href={"/feed/jobs?rank=" + encodeURIComponent(rank)}>
                   <div>
                     <b>{rankLabel(rank)}</b>
                     <small>{n} open post{n > 1 ? "s" : ""}</small>

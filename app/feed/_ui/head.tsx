@@ -10,13 +10,13 @@ export default async function Head({ title, back, extra, children }: { title: st
   return (
     <>
       <div className="x-mtop">
-        <Link className="x-logo" href="/app" style={{ padding: 0, fontSize: 17 }}>
+        <Link className="x-logo" href="/feed" style={{ padding: 0, fontSize: 17 }}>
           <span className="x-mark" style={{ width: 32, height: 32 }}>{Ico.anchor}</span>
           ShipCrewFinder
         </Link>
         <div style={{ display: "flex", gap: 2 }}>
           {v ? (
-            <Link className="x-ib" href="/app/notifications" aria-label="Notifications">
+            <Link className="x-ib" href="/feed/notifications" aria-label="Notifications">
               {Ico.bell}
               {c.notifications > 0 && <b className="x-dot">{c.notifications > 99 ? "99+" : c.notifications}</b>}
             </Link>

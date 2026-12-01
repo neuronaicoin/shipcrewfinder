@@ -51,7 +51,7 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
               <span className="x-tag">Hiring</span>
               {p.vessel_type && <span className="x-tag bl">{p.vessel_type}</span>}
             </div>
-            <Link className="x-card" href={"/app/post/" + p.id}>
+            <Link className="x-card" href={"/feed/post/" + p.id}>
               <h4>{rankLabel(p.rank)}</h4>
               <div className="x-meta">
                 {p.location && <span>{p.location}</span>}
@@ -81,7 +81,7 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
           (full ? (
             <p className="x-txt">{p.body}</p>
           ) : (
-            <Link href={"/app/post/" + p.id} style={{ display: "block" }}>
+            <Link href={"/feed/post/" + p.id} style={{ display: "block" }}>
               <p className="x-txt">{p.body.length > 420 ? p.body.slice(0, 400) + "…" : p.body}</p>
             </Link>
           ))}

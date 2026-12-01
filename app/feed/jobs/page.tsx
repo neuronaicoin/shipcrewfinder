@@ -23,7 +23,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     const { data } = await supabase.from("job_alerts").select("active").eq("user_id", v.id).eq("rank", rank).maybeSingle();
     alertOn = !!data?.active;
   }
-  const base = "/app/jobs";
+  const base = "/feed/jobs";
   const qs = (extra: Record<string, string>) => {
     const q = new URLSearchParams({ ...(rank ? { rank } : {}), ...(vessel ? { vessel } : {}), ...(urgent ? { urgent: "1" } : {}), ...extra });
     return base + (q.toString() ? "?" + q.toString() : "");

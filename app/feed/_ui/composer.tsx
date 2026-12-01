@@ -102,7 +102,7 @@ export default function Composer({ kind, initials, rank, autoFocus, postsLeft }:
       <div className="x-crow">
         {state.error === "PLAN" ? (
           <span className="x-err">
-            Job posts are part of the Pro and Fleet plans. <Link href="/app/me#plan" style={{ textDecoration: "underline" }}>Request a plan</Link>
+            Job posts are part of the Pro and Fleet plans. <Link href="/feed/me#plan" style={{ textDecoration: "underline" }}>Request a plan</Link>
           </span>
         ) : state.error ? (
           <span className="x-err" role="alert">{state.error}</span>
