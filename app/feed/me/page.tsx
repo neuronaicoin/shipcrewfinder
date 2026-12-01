@@ -9,6 +9,8 @@ import { rankLabel, countryName, initials, ago, availabilityLabel, COUNTRY_LIST,
 import { setAvailability, updateBasics, uploadCv, addDoc, removeDoc, toggleAlert, requestPlan } from "@/lib/actions/feed";
 import { logout } from "@/lib/actions/auth";
 import Head from "../_ui/head";
+import OldDashboard from "@/app/dashboard/page";
+import FrameLinks from "../_ui/frame-links";
 import PostCard from "../_ui/post-card";
 import { RankSelect } from "../_ui/composer";
 import { Ico } from "../_ui/icons";
@@ -130,12 +132,12 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
           <Link className="x-btn gd" href="/feed?compose=1#compose">Post a job</Link>
           <Link className="x-btn ln" href="/feed/crew">Find crew</Link>
         </div>
-        <div className="x-sec">Company tools</div>
-        <div className="x-elist">
-          <Tool h="/fleet" e="🚢" t="My Fleet · crew planning" s="Crew list per vessel: add, plan, sign on and off" />
-          <Tool h="/feed/crew" e="🔎" t="Find crew" s="Search seafarers by rank and nationality" />
-          <Tool h="/feed?compose=1#compose" e="📣" t="Post a job" s="Shows on Home and Jobs straight away" />
+        <div className="x-sec">Company dashboard</div>
+        {/* The full company dashboard from the old site: My Fleet, crew planning, applications, views… */}
+        <div className="x-frame x-wide x-dash">
+          <OldDashboard searchParams={Promise.resolve(sp as Record<string, string | undefined>)} />
         </div>
+        <FrameLinks />
         <div className="x-sec" id="plan">Plan</div>
         <div className="x-pad" style={{ paddingTop: 0 }}>
           <p style={{ margin: "0 0 10px", color: "var(--mu)" }}>

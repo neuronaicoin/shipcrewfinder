@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { rankLabel, initials, countryName } from "@/lib/feed/constants";
 import { unstable_cache } from "next/cache";
 import { LeftNav, TabBar } from "./_ui/nav";
+import { NavDepth } from "./_ui/back-button";
 import PullRefresh from "./_ui/pull-refresh";
 import NavProgress from "./_ui/nav-progress";
 import { Suspense } from "react";
@@ -59,6 +60,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <PullRefresh />
         <Suspense fallback={null}>
           <NavProgress />
+          <NavDepth />
         </Suspense>
         <aside className="x-right">
           <div className="x-box">

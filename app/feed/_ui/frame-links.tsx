@@ -8,7 +8,7 @@ function mapHref(h: string | null): string | null {
   if (!h || /^(mailto:|tel:|#|javascript:)/.test(h)) return null;
   let u: URL;
   try {
-    u = new URL(h, location.origin);
+    u = new URL(h, location.href);
   } catch {
     return null;
   }
