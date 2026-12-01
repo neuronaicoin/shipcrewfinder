@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Bricolage_Grotesque } from "next/font/google";
 import Script from "next/script";
 import MobileTabBar from "@/app/components/mobile-tabbar";
 import AiChatWidget from "@/app/components/ai-chat-widget";
+import HideInApp from "@/app/components/hide-in-app";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -143,8 +144,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema).replace(/</g, "\\u003c") }}
         />
         {children}
-        <MobileTabBar />
-        <AiChatWidget />
+        <HideInApp>
+          <MobileTabBar />
+          <AiChatWidget />
+        </HideInApp>
 
         {/* Google Analytics (GA4) */}
         <Script
