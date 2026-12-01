@@ -64,7 +64,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
             ["crew", "Available crew"],
           ].map(([k, l]) => (
             <Link key={k} className={"x-tab" + (tab === k ? " on" : "")} href={q(k)}>
-              {l}
+              <span>{l}</span>
             </Link>
           ))}
         </nav>
@@ -81,22 +81,38 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           )}
         </div>
       )}
-      {v ? (
-        <Composer kind={v.type} initials={initials(v.name)} rank={v.rank} autoFocus={sp.compose === "1"} postsLeft={postsLeft} />
-      ) : (
-        <div className="x-comp">
-          <div className="in" style={{ alignItems: "center" }}>
-            <div className="x-av">{Ico.user}</div>
-            <div style={{ flex: 1, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <span style={{ color: "var(--mu)" }}>Join free to post, comment and apply.</span>
-              <span style={{ display: "flex", gap: 8 }}>
-                <Link className="x-btn sm ln" href="/login">Log in</Link>
-                <Link className="x-btn sm gd" href="/signup">Join free</Link>
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+      {(() => {
+        const isC = v?.type === "company";
+        const b1 = isC
+          ? { t: "Find crew for your vessel", s: "Pick a rank and see who is available", href: "/feed/crew", btn: "Search", ic: Ico.crew }
+          : { t: "Find your next contract", s: "Pick your rank and see who is hiring", href: "/feed/jobs", btn: "Search", ic: Ico.search2 };
+        const b2 = isC
+          ? { t: "Need someone urgently?", s: "Post a job free. Seafarers apply in one tap.", href: "/feed?compose=1#compose", btn: "Post a job", ic: Ico.jobs }
+          : v
+            ? { t: "Let companies find you", s: "Post that you are available. 0% commission.", href: "/feed?compose=1#compose", btn: "I’m available", ic: Ico.user }
+            : { t: "Hiring crew?", s: "Post a free job. Verified seafarers apply directly.", href: "/feed/join/company", btn: "Post a job", ic: Ico.jobs };
+        return (
+          <>
+            <Link className="x-ask" href={b1.href}>
+              <span className="x-askic">{b1.ic}</span>
+              <div>
+                <b>{b1.t}</b>
+                <small>{b1.s}</small>
+              </div>
+              <span className="x-askb">{b1.btn}</span>
+            </Link>
+            <Link className="x-ask x-ask2" href={b2.href}>
+              <span className="x-askic">{b2.ic}</span>
+              <div>
+                <b>{b2.t}</b>
+                <small>{b2.s}</small>
+              </div>
+              <span className="x-askb">{b2.btn}</span>
+            </Link>
+          </>
+        );
+      })()}
+      {v && <Composer kind={v.type} initials={initials(v.name)} rank={v.rank} autoFocus={sp.compose === "1"} postsLeft={postsLeft} />}
       {posts.length === 0 && !sp.before && (
         <div className="x-empty">
           <b>{tab === "hiring" ? "No hiring posts yet" : tab === "crew" ? "No availability posts yet" : "Nothing here yet"}</b>

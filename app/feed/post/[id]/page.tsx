@@ -101,7 +101,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <CommentForm post={id} />
       ) : (
         <div className="x-pad">
-          <Link className="x-btn gd w" href="/signup">Join free to comment</Link>
+          <Link className="x-btn gd w" href="/feed/join">Join free to comment</Link>
         </div>
       )}
     </>

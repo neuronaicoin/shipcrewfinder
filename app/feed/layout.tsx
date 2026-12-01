@@ -59,7 +59,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 : "Show companies you are available. They contact you directly, 0% commission."}
             </p>
             <div style={{ padding: "0 16px 14px" }}>
-              <Link className="x-btn sm" href={v ? "/feed?compose=1#compose" : "/signup"}>
+              <Link className="x-btn sm" href={v ? "/feed?compose=1#compose" : "/feed/join"}>
                 {v ? (v.type === "company" ? "Post a job" : "I’m available") : "Join free"}
               </Link>
             </div>
@@ -92,7 +92,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
           )}
           <p style={{ color: "var(--mu)", fontSize: 12.5, padding: "0 4px" }}>
-            <Link href="/about">About</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/contact">Contact</Link>
+            <Link href="/feed/v/about">About</Link> · <Link href="/feed/v/privacy">Privacy</Link> · <Link href="/feed/v/terms">Terms</Link> · <Link href="/feed/v/contact">Contact</Link>
           </p>
         </aside>
       </div>

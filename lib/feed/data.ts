@@ -9,6 +9,7 @@ export type Viewer = {
   name: string;
   rank: string | null;
   plan: string;
+  setup: boolean;
 } | null;
 
 export type Author = { id: string; kind: "crew" | "company" | "official"; name: string; rank: string | null; nationality: string | null };
@@ -47,7 +48,7 @@ export const getViewer = cache(async (): Promise<Viewer> => {
   } = await supabase.auth.getSession();
   const user = session?.user;
   if (!user) return null;
-  const { data: p } = await supabase.from("profiles").select("user_type, full_name, plan").eq("id", user.id).maybeSingle();
+  const { data: p } = await supabase.from("profiles").select("user_type, full_name, plan, visibility").eq("id", user.id).maybeSingle();
   if (!p) return null;
   const { data: a } = await supabase.rpc("feed_authors", { ids: [user.id] });
   const me = (a || [])[0] as { name?: string; rank?: string } | undefined;
@@ -58,6 +59,7 @@ export const getViewer = cache(async (): Promise<Viewer> => {
     name: (p.user_type === "company" ? me?.name : (p.full_name as string)) || (p.full_name as string) || "Member",
     rank: me?.rank || null,
     plan: (p.plan as string) || "free",
+    setup: p.visibility === "hidden",
   };
 });
 

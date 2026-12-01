@@ -229,7 +229,7 @@ export async function setAvailability(form: FormData): Promise<void> {
 
 export async function updateBasics(form: FormData): Promise<void> {
   const { supabase, user, profile } = await me();
-  if (!user || !profile) redirect("/login");
+  if (!user || !profile) redirect("/feed/login");
   const name = s(form, "name", 80);
   if (profile.user_type === "company") {
     const company = s(form, "company", 120);
@@ -256,7 +256,7 @@ export async function updateBasics(form: FormData): Promise<void> {
 
 export async function uploadCv(form: FormData): Promise<void> {
   const { supabase, user, profile } = await me();
-  if (!user || !profile) redirect("/login");
+  if (!user || !profile) redirect("/feed/login");
   const file = form.get("cv") as File | null;
   if (!file || file.size === 0) redirect("/feed/me?cv=empty");
   if (file.size > 5 * 1024 * 1024) redirect("/feed/me?cv=big");
@@ -273,7 +273,7 @@ export async function uploadCv(form: FormData): Promise<void> {
 
 export async function addDoc(form: FormData): Promise<void> {
   const { supabase, user } = await me();
-  if (!user) redirect("/login");
+  if (!user) redirect("/feed/login");
   const docType = s(form, "docType", 40) || "other";
   const name = s(form, "name", 80) || docType;
   const expiry = s(form, "expiry", 12);
@@ -306,7 +306,7 @@ export async function toggleAlert(form: FormData): Promise<void> {
 // ─────────────────────────────── Company plan request ───────────────────────────────
 export async function requestPlan(form: FormData): Promise<void> {
   const { supabase, user, profile } = await me();
-  if (!user || !profile) redirect("/login");
+  if (!user || !profile) redirect("/feed/login");
   const plan = s(form, "plan", 10) === "fleet" ? "fleet" : "pro";
   const reason = s(form, "reason", 40);
   const { data: cd } = await supabase.from("company_details").select("company_name").eq("id", user.id).maybeSingle();
@@ -327,7 +327,7 @@ const orderPair = (a: string, b: string): [string, string] => (a < b ? [a, b] : 
 
 export async function startChat(form: FormData): Promise<void> {
   const { supabase, user } = await me();
-  if (!user) redirect("/login");
+  if (!user) redirect("/feed/login");
   const to = s(form, "to", 60);
   if (!to || to === user.id) redirect("/feed/messages");
   const { data: target } = await supabase.rpc("feed_authors", { ids: [to] });

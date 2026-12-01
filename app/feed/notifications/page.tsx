@@ -28,7 +28,7 @@ export default async function Notifications() {
           <b>Log in to see notifications</b>Likes, comments, applications and new jobs for your rank.
           <br />
           <br />
-          <Link className="x-btn gd" href="/login">Log in</Link>
+          <Link className="x-btn gd" href="/feed/login">Log in</Link>
         </div>
       </>
     );

@@ -16,7 +16,7 @@ export default async function Messages() {
           <b>Log in to see your messages</b>Companies and crew talk here directly.
           <br />
           <br />
-          <Link className="x-btn gd" href="/login">Log in</Link>
+          <Link className="x-btn gd" href="/feed/login">Log in</Link>
         </div>
       </>
     );

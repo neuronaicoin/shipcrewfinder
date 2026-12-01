@@ -26,19 +26,19 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
           <h2 className="x-big">Free for seafarers. Simple for companies.</h2>
           <p style={{ color: "var(--mu)" }}>Choose your account type.</p>
           <div className="x-pick">
-            <Link href="/signup/crew">
+            <Link href="/feed/join/crew">
               {Ico.user}
               <b>I’m a seafarer</b>
               <small>Find contracts, 0% commission</small>
             </Link>
-            <Link href="/signup/company">
+            <Link href="/feed/join/company">
               {Ico.ship}
               <b>I’m a company</b>
               <small>Find verified crew fast</small>
             </Link>
           </div>
           <p style={{ marginTop: 18, textAlign: "center" }}>
-            Already a member? <Link href="/login" style={{ fontWeight: 800, color: "var(--gd2)" }}>Log in</Link>
+            Already a member? <Link href="/feed/login" style={{ fontWeight: 800, color: "var(--ac)" }}>Log in</Link>
           </p>
         </div>
       </>
@@ -93,7 +93,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
         <div style={{ padding: "14px 16px 0", display: "flex", gap: 8, flexWrap: "wrap" }}>
           <Link className="x-btn gd" href="/feed?compose=1#compose">Post a job</Link>
           <Link className="x-btn ln" href="/feed/crew">Find crew</Link>
-          <Link className="x-btn ln" href="/fleet">My Fleet</Link>
+          <Link className="x-btn ln" href="/feed/v/fleet">My Fleet</Link>
         </div>
         <div className="x-sec" id="plan">Plan</div>
         <div className="x-pad" style={{ paddingTop: 0 }}>
@@ -209,7 +209,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
         ))}
       </form>
       <p style={{ color: "var(--mu)", fontSize: 13, padding: "8px 16px 0", margin: 0 }}>
-        Companies searching for your rank see this. To show up in the feed too, <Link href="/feed?compose=1#compose" style={{ fontWeight: 800, color: "var(--gd2)" }}>post that you’re available</Link>.
+        Companies searching for your rank see this. To show up in the feed too, <Link href="/feed?compose=1#compose" style={{ fontWeight: 800, color: "var(--ac)" }}>post that you’re available</Link>.
       </p>
 
       <div className="x-sec">
@@ -278,7 +278,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
         })}
       </div>
       <details className="x-det">
-        <summary className="x-sec" style={{ fontSize: 15, color: "var(--gd2)" }}>+ Add a document</summary>
+        <summary className="x-sec" style={{ fontSize: 15, color: "var(--ac)" }}>+ Add a document</summary>
         <form action={addDoc} className="x-form">
           <div className="x-two">
             <label>

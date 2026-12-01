@@ -74,7 +74,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
             <>
               <br />
               <br />
-              <Link className="x-btn gd" href="/signup/crew">Join free</Link>
+              <Link className="x-btn gd" href="/feed/join/crew">Join free</Link>
             </>
           )}
         </div>

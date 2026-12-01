@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import { createPost, type FormState } from "@/lib/actions/feed";
 import { RANK_GROUPS, VESSEL_TYPES, COUNTRY_LIST, rankLabel } from "@/lib/feed/constants";
 
-export function RankSelect({ name, value, any, required }: { name: string; value?: string; any?: string; required?: boolean }) {
+export function RankSelect({ name, value, any, required, only }: { name: string; value?: string; any?: string; required?: boolean; only?: "ship" | "yacht" }) {
   return (
     <select name={name} defaultValue={value || ""} className="x-fsel" aria-label="Rank" required={required}>
       <option value="">{any || "Choose rank"}</option>
-      {RANK_GROUPS.map((g) => (
+      {RANK_GROUPS.filter((g) => !only || g.label.toLowerCase().startsWith(only)).map((g) => (
         <optgroup key={g.label} label={g.label}>
           {g.ranks.map((r) => (
             <option key={g.label + r} value={r}>

@@ -187,8 +187,8 @@ export default async function CrewProfile({ params }: { params: Promise<{ id: st
 
       {!v && (
         <div className="x-pad" style={{ display: "grid", gap: 10 }}>
-          <Link className="x-btn gd w" href="/signup/company">Join as a company to contact</Link>
-          <Link className="x-btn ln w" href="/login">Log in</Link>
+          <Link className="x-btn gd w" href="/feed/join/company">Join as a company to contact</Link>
+          <Link className="x-btn ln w" href="/feed/login">Log in</Link>
         </div>
       )}
       {v?.type === "crew" && (

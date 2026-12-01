@@ -29,7 +29,7 @@ export default function PostActions(p: Props) {
   const [pending, start] = useTransition();
 
   const needLogin = () => {
-    router.push("/signup");
+    router.push("/feed/join");
   };
 
   const like = () => {
@@ -72,7 +72,7 @@ export default function PostActions(p: Props) {
   };
   const apply = () => {
     if (!p.logged) {
-      router.push("/signup/crew");
+      router.push("/feed/join/crew");
       return;
     }
     start(async () => {

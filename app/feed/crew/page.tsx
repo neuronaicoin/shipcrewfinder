@@ -58,7 +58,7 @@ export default async function CrewPage({ searchParams }: { searchParams: Promise
       </Head>
       {!isC && (
         <div className="x-note gd">
-          Companies use this page to find crew. {v ? "Names and contact details are visible to verified companies only." : <>Hiring? <Link href="/signup/company" style={{ textDecoration: "underline", fontWeight: 800 }}>Join as a company</Link>.</>}
+          Companies use this page to find crew. {v ? "Names and contact details are visible to verified companies only." : <>Hiring? <Link href="/feed/join/company" style={{ textDecoration: "underline", fontWeight: 800 }}>Join as a company</Link>.</>}
         </div>
       )}
       {isC && access && !access.canSearchCrew && (

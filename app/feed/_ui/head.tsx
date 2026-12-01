@@ -1,27 +1,29 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Ico } from "./icons";
+import { ThemeButton } from "./nav";
 import { getViewer, getCounts } from "@/lib/feed/data";
 
-// Phone header (logo + bell) and the sticky page title bar. Children render inside the sticky bar (tabs, filters).
+// Phone header (logo, theme, bell) and the sticky page title bar. Children render inside the sticky bar (tabs, filters).
 export default async function Head({ title, back, extra, children }: { title: string; back?: string; extra?: ReactNode; children?: ReactNode }) {
   const v = await getViewer();
   const c = await getCounts(v);
   return (
     <>
       <div className="x-mtop">
-        <Link className="x-logo" href="/feed" style={{ padding: 0, fontSize: 17 }}>
-          <span className="x-mark" style={{ width: 32, height: 32 }}>{Ico.anchor}</span>
+        <Link className="x-logo" href="/feed">
+          <span className="x-mark" style={{ width: 30, height: 30 }}>{Ico.anchor}</span>
           ShipCrewFinder
         </Link>
-        <div style={{ display: "flex", gap: 2 }}>
+        <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+          <ThemeButton />
           {v ? (
             <Link className="x-ib" href="/feed/notifications" aria-label="Notifications">
               {Ico.bell}
-              {c.notifications > 0 && <b className="x-dot">{c.notifications > 99 ? "99+" : c.notifications}</b>}
+              {c.notifications > 0 && <i className="x-dot">{c.notifications > 99 ? "99+" : c.notifications}</i>}
             </Link>
           ) : (
-            <Link className="x-btn sm gd" href="/signup">Join free</Link>
+            <Link className="x-btn sm" href="/feed/login">Log in</Link>
           )}
         </div>
       </div>
@@ -37,6 +39,11 @@ export default async function Head({ title, back, extra, children }: { title: st
         </div>
         {children}
       </div>
+      {v?.setup && title !== "Complete your profile" && (
+        <Link href="/feed/welcome" className="x-note gd" style={{ display: "block", fontWeight: 700 }}>
+          Finish your profile so you appear in searches →
+        </Link>
+      )}
     </>
   );
 }
