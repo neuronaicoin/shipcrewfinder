@@ -54,6 +54,20 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           </div>
         </AutoForm>
       </Head>
+      <div className="x-intro">
+        <b>{v?.type === "company" ? "Your job posts" : "Open positions from shipping and yacht companies"}</b>
+        <span>
+          {v?.type === "company"
+            ? "Post a job and it shows here and on Home straight away. Seafarers apply in one tap and you get their profile."
+            : "Tap Apply now and your profile goes straight to the company. No agency, no fee."}
+        </span>
+        {v?.type === "company" && (
+          <Link className="x-btn sm gd" href="/feed?compose=1#compose" style={{ marginTop: 10, alignSelf: "flex-start" }}>
+            Post a job
+          </Link>
+        )}
+      </div>
+      {posts.length > 0 && (
       <div className="x-note" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <span>
           {posts.length}
@@ -66,18 +80,59 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           </form>
         )}
       </div>
+      )}
       {posts.length === 0 && (
-        <div className="x-empty">
-          <b>No jobs for this search right now</b>
-          {v?.type === "crew" ? "Pick your rank above and turn on a job alert. We email you the moment one is posted." : v ? "" : "Join free and turn on a job alert for your rank."}
-          {!v && (
+        <>
+          <div className="x-empty" style={{ paddingBottom: 8 }}>
+            <b>{rank || vessel || urgent ? "No jobs for this search right now" : "No open jobs right now"}</b>
+            New jobs appear here the moment a company posts them.
+          </div>
+          {v?.type === "company" ? (
             <>
-              <br />
-              <br />
-              <Link className="x-btn gd" href="/feed/join/crew">Join free</Link>
+              <Link className="x-ask" href="/feed?compose=1#compose">
+                <span className="x-askic">{"+"}</span>
+                <div><b>Post the first job</b><small>Free. Seafarers see it here and on Home.</small></div>
+                <span className="x-askb">Post</span>
+              </Link>
+              <Link className="x-ask x-ask2" href="/feed/crew">
+                <span className="x-askic">{"⌕"}</span>
+                <div><b>Find crew now</b><small>Search seafarers by rank and nationality.</small></div>
+                <span className="x-askb">Search</span>
+              </Link>
+            </>
+          ) : v ? (
+            <>
+              {rank ? (
+                <form action={toggleAlert} className="x-ask" style={{ cursor: "default" }}>
+                  <input type="hidden" name="rank" value={rank} />
+                  <span className="x-askic">{"✉"}</span>
+                  <div><b>{alertOn ? "Job alert is on" : "Get an email when one is posted"}</b><small>{rankLabel(rank)} jobs, straight to your inbox.</small></div>
+                  <button className="x-askb" style={{ border: 0, cursor: "pointer" }}>{alertOn ? "On ✓" : "Turn on"}</button>
+                </form>
+              ) : (
+                <div className="x-pad" style={{ color: "var(--mu)", paddingTop: 0 }}>Pick your rank above to turn on an email alert for it.</div>
+              )}
+              <Link className="x-ask x-ask2" href="/feed?compose=1#compose">
+                <span className="x-askic">{"✓"}</span>
+                <div><b>Let companies find you</b><small>Post that you are available. Companies contact you directly.</small></div>
+                <span className="x-askb">Post</span>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link className="x-ask" href="/feed/join/crew">
+                <span className="x-askic">{"✉"}</span>
+                <div><b>Seafarer? Get job alerts</b><small>Join free and we email you jobs for your rank.</small></div>
+                <span className="x-askb">Join free</span>
+              </Link>
+              <Link className="x-ask x-ask2" href="/feed/join/company">
+                <span className="x-askic">{"+"}</span>
+                <div><b>Hiring crew?</b><small>Post a free job. Seafarers apply directly.</small></div>
+                <span className="x-askb">Post a job</span>
+              </Link>
             </>
           )}
-        </div>
+        </>
       )}
       {posts.map((p) => (
         <PostCard key={p.id} p={p} v={v} back={qs({})} />

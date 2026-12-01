@@ -184,3 +184,29 @@ details.x-det>summary{list-style:none;cursor:pointer}details.x-det>summary::-web
 /* old pages inside the app use the app's colours (light and dark) */
 .scf .x-frame{--navy:#fff;--navy2:#f7f9f9;--ink:#fff;--tx:#0f1419;--tx2:#536471;--tx3:#6b7a88;--gold:#946800;--gold2:#7a5600;--line:rgba(148,104,0,.25);--line2:#eff3f4;--grn:#00875a;--red:#d93025;--background:#fff;--foreground:#0f1419;background:var(--bg);color:var(--fg)}
 html[data-scfx=dark] .scf .x-frame{--navy:#000;--navy2:#16181c;--ink:#0b0d10;--tx:#e7e9ea;--tx2:#a8b3bd;--tx3:#8b98a5;--gold:#e2b54d;--gold2:#d6a838;--line:rgba(226,181,77,.22);--line2:#2f3336;--grn:#3ccf91;--red:#ff6b5f;--background:#000;--foreground:#e7e9ea}
+.scf .x-intro{display:flex;flex-direction:column;gap:3px;margin:10px 16px;padding:14px 16px;border-radius:16px;background:var(--sf);border:1px solid var(--ln)}
+.scf .x-intro b{font-size:17px;font-weight:800;color:var(--fg)}.scf .x-intro span{font-size:14px;color:var(--mu);line-height:19px}
+/* pull to refresh */
+.x-ptr{position:fixed;left:50%;top:8px;z-index:60;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.18);display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .15s}
+.x-ptr i{width:18px;height:18px;border:2.5px solid var(--ac);border-top-color:transparent;border-radius:50%}
+.x-ptr.spin i{animation:xspin .7s linear infinite}
+@keyframes xspin{to{transform:rotate(360deg)}}
+.x-load{padding:18px 16px}.x-load i{display:block;height:14px;border-radius:7px;background:var(--ch);margin:10px 0;animation:xpulse 1.1s ease-in-out infinite}
+.x-load i:nth-child(3n+1){width:62%}.x-load i:nth-child(3n+2){width:88%}.x-load i:nth-child(3n){width:45%;margin-bottom:26px}
+@keyframes xpulse{50%{opacity:.45}}
+/* explore list */
+.scf .x-elist{display:flex;flex-direction:column}
+.scf .x-erow{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--ln)}
+.scf .x-erow:hover{background:var(--hv)}
+.scf .x-eic{width:42px;height:42px;flex:none;border-radius:12px;background:var(--sf);display:grid;place-items:center;font-size:21px}
+.scf .x-ebd{flex:1;min-width:0;display:flex;flex-direction:column}
+.scf .x-ebd b{font-size:16px;font-weight:700;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scf .x-ebd small{font-size:13.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scf .x-ech{font-size:24px;color:var(--mu);flex:none}
+.scf .x-egrp{border-top:1px solid var(--ln)}
+.scf .x-egrp summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:16px;font-weight:800;font-size:17px;cursor:pointer;color:var(--fg)}
+.scf .x-egrp summary::-webkit-details-marker{display:none}
+.scf .x-egrp summary small{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);font-weight:600}
+.scf .x-egrp summary small::after{content:"›";font-size:22px;transition:transform .15s}
+.scf .x-egrp[open] summary small::after{transform:rotate(90deg)}
+.scf input.x-search{width:100%;font-size:16px;color:var(--fg);outline:0;font-family:inherit}.scf input.x-search:focus{background:var(--bg);border-color:var(--acb)}

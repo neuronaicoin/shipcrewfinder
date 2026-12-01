@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { syncFeed } from "@/lib/feed/sync";
 import { revalidatePath } from "next/cache";
 import {
   updateCrewRank, updateCrewExperience, updateCrewNationality, uploadCrewCV, completeCrewOnboarding,
@@ -104,6 +105,11 @@ export async function feedFinishCrew(_: AuthState, f: FormData): Promise<AuthSta
   const bad = await run(completeCrewOnboarding, f);
   if (bad) return { error: "Please check the form and try again." };
   revalidatePath("/", "layout");
+  try {
+    await syncFeed(true);
+  } catch {
+    /* the welcome post also goes out on the next Home visit */
+  }
   redirect("/feed?welcome=1");
 }
 
@@ -117,5 +123,10 @@ export async function feedFinishCompany(_: AuthState, f: FormData): Promise<Auth
     if (bad) return { error: "Please check the form and try again." };
   }
   revalidatePath("/", "layout");
+  try {
+    await syncFeed(true);
+  } catch {
+    /* the welcome post also goes out on the next Home visit */
+  }
   redirect("/feed?welcome=1");
 }

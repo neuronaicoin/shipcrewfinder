@@ -1,6 +1,5 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { rankLabel, countryName } from "@/lib/feed/constants";
 
 // Verified ShipCrewFinder account posts. Runs lazily when the app is opened:
 // at most one post per ~3.5 hours and at most 6 per UTC day. Only real data or accurate,
@@ -28,52 +27,13 @@ export async function maybePostOfficial(): Promise<void> {
   const dayStart = new Date();
   dayStart.setUTCHours(0, 0, 0, 0);
   const { data: last } = await admin
-    .from("feed_posts").select("created_at, category").eq("author_kind", "official").order("created_at", { ascending: false }).limit(40);
+    .from("feed_posts").select("created_at, category").eq("author_kind", "official").neq("category", "Welcome").order("created_at", { ascending: false }).limit(40);
   const recent = (last || []) as { created_at: string; category: string }[];
   if (recent[0] && Date.now() - new Date(recent[0].created_at).getTime() < 3.5 * 3600 * 1000) return;
   if (recent.filter((r) => new Date(r.created_at) >= dayStart).length >= 6) return;
 
-  const lastOf = (cat: string) => recent.find((r) => r.category === cat)?.created_at;
-  const since = (cat: string, fallbackH: number) => lastOf(cat) || new Date(Date.now() - fallbackH * 3600 * 1000).toISOString();
 
-  // 1) Welcome new companies
-  const { data: comps } = await admin
-    .from("profiles").select("id, full_name, created_at").eq("user_type", "company").gt("created_at", since("New company", 72)).order("created_at", { ascending: true }).limit(5);
-  if (comps && comps.length) {
-    const { data: cd } = await admin.from("company_details").select("id, company_name, headquarters_country").in("id", comps.map((c) => c.id));
-    const names = comps.map((c) => {
-      const d = (cd || []).find((x) => x.id === c.id);
-      return ((d?.company_name as string) || (c.full_name as string) || "").trim();
-    }).filter((n) => n.length > 2);
-    if (names.length) {
-      const body = names.length === 1
-        ? `Welcome aboard, ${names[0]}. A new company just joined ShipCrewFinder. Seafarers, keep an eye on their posts.`
-        : `Welcome aboard to ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""}. New companies just joined ShipCrewFinder.`;
-      await admin.from("feed_posts").insert({ author_kind: "official", type: "official", category: "New company", body });
-      return;
-    }
-  }
-
-  // 2) Welcome new crew (public profiles with a rank)
-  const { data: crew } = await admin
-    .from("profiles").select("id, full_name, created_at, visibility").in("user_type", ["seafarer", "yacht"]).eq("visibility", "public")
-    .gt("created_at", since("New crew", 24)).order("created_at", { ascending: false }).limit(30);
-  if (crew && crew.length) {
-    const { data: sd } = await admin.from("seafarer_details").select("id, rank, nationality").in("id", crew.map((c) => c.id));
-    const items = crew.map((c) => {
-      const d = (sd || []).find((x) => x.id === c.id);
-      const parts = ((c.full_name as string) || "").trim().split(/\s+/).filter(Boolean);
-      const name = parts.length ? parts[0] + (parts.length > 1 ? " " + parts[parts.length - 1][0] + "." : "") : "";
-      return name && d?.rank ? `${name} (${rankLabel(d.rank as string)}${d.nationality ? ", " + countryName(d.nationality as string) : ""})` : "";
-    }).filter(Boolean);
-    if (items.length) {
-      const body = items.length === 1
-        ? `Welcome aboard, ${items[0]}. Glad to have you in the crew pool.`
-        : `Welcome aboard, ${items.slice(0, 3).join(", ")}${items.length > 3 ? ` and ${items.length - 3} more seafarers` : ""}. Glad to have you in the crew pool.`;
-      await admin.from("feed_posts").insert({ author_kind: "official", type: "official", category: "New crew", body });
-      return;
-    }
-  }
+  // New members are welcomed one by one, right away, by syncFeed().
 
   // 3) Daily summary, once a day, only with real numbers
   if (!recent.some((r) => r.category === "Daily update" && new Date(r.created_at) >= dayStart)) {

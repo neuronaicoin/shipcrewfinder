@@ -5,6 +5,13 @@ import { deletePost } from "@/lib/actions/feed";
 import { Ico } from "./icons";
 import PostActions from "./post-actions";
 
+function readyText(v?: string | null): string {
+  const t = (v || "").trim();
+  if (!t || /^(now|immediate(ly)?|asap)$/i.test(t)) return "now";
+  if (/^later$/i.test(t)) return "in a few months";
+  return t.replace(/^from\s+/i, "");
+}
+
 export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer; full?: boolean; back?: string }) {
   const mine = !!v && p.author_id === v.id;
   const isOfficial = p.author_kind === "official";
@@ -70,8 +77,9 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
             <div className="x-card">
               <h4>{rankLabel(p.rank)}</h4>
               <div className="x-meta">
+                <span>Looking for work</span>
                 <span>
-                  From <b>{p.available_from || "Now"}</b>
+                  Ready to join <b>{readyText(p.available_from)}</b>
                 </span>
               </div>
             </div>
@@ -85,6 +93,11 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
               <p className="x-txt">{p.body.length > 420 ? p.body.slice(0, 400) + "…" : p.body}</p>
             </Link>
           ))}
+        {isOfficial && p.category === "Welcome" && p.about_id && p.body.includes("crew pool") && (
+          <Link className="x-btn sm ln" href={"/feed/crew/" + p.about_id} style={{ marginTop: 8, display: "inline-flex" }}>
+            View profile
+          </Link>
+        )}
         <PostActions
           id={p.id}
           likes={p.like_count}

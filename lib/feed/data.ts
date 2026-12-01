@@ -32,6 +32,8 @@ export type FeedPost = {
   comment_count: number;
   apply_count: number;
   created_at: string;
+  about_id?: string | null;
+  job_id?: string | null;
   author: Author;
   liked: boolean;
   saved: boolean;
@@ -39,7 +41,7 @@ export type FeedPost = {
 };
 
 const POST_COLS =
-  "id, author_id, author_kind, type, rank, vessel_type, location, join_text, salary, available_from, urgent, category, body, like_count, comment_count, apply_count, created_at";
+  "id, author_id, author_kind, type, rank, vessel_type, location, join_text, salary, available_from, urgent, category, body, like_count, comment_count, apply_count, created_at, about_id, job_id";
 
 export const getViewer = cache(async (): Promise<Viewer> => {
   const supabase = await createClient();

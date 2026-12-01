@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import { after } from "next/server";
 import { getViewer, getPosts } from "@/lib/feed/data";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { maybePostOfficial } from "@/lib/feed/official";
+import { syncFeed } from "@/lib/feed/sync";
 import { initials } from "@/lib/feed/constants";
 import Head from "./_ui/head";
 import PostCard from "./_ui/post-card";
@@ -12,7 +14,7 @@ import { Ico } from "./_ui/icons";
 
 export const dynamic = "force-dynamic";
 
-async function stats() {
+async function statsNow() {
   try {
     const admin = createAdminClient();
     const d30 = new Date(Date.now() - 30 * 86400000).toISOString();
@@ -25,6 +27,8 @@ async function stats() {
     return { all: 0, m30: 0 };
   }
 }
+
+const stats = unstable_cache(statsNow, ["scf-stats"], { revalidate: 300 });
 
 export default async function AppHome({ searchParams }: { searchParams: Promise<{ tab?: string; before?: string; compose?: string }> }) {
   const sp = await searchParams;
@@ -46,6 +50,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
   }
   after(async () => {
     try {
+      await syncFeed();
       await maybePostOfficial();
     } catch {
       /* never affects the page */
@@ -81,7 +86,19 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           )}
         </div>
       )}
-      {(() => {
+      {tab === "crew" && (
+        <div className="x-intro">
+          <b>Seafarers ready to join</b>
+          <span>Crew who posted that they are looking for work. Tap a post to see the profile.</span>
+        </div>
+      )}
+      {tab === "hiring" && (
+        <div className="x-intro">
+          <b>Companies hiring now</b>
+          <span>Job posts from shipping and yacht companies. Seafarers apply in one tap, no fee.</span>
+        </div>
+      )}
+      {tab === "for" && (() => {
         const isC = v?.type === "company";
         const b1 = isC
           ? { t: "Find crew for your vessel", s: "Pick a rank and see who is available", href: "/feed/crew", btn: "Search", ic: Ico.crew }
@@ -115,13 +132,18 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
       {v && <Composer kind={v.type} initials={initials(v.name)} rank={v.rank} autoFocus={sp.compose === "1"} postsLeft={postsLeft} />}
       {posts.length === 0 && !sp.before && (
         <div className="x-empty">
-          <b>{tab === "hiring" ? "No hiring posts yet" : tab === "crew" ? "No availability posts yet" : "Nothing here yet"}</b>
-          {v ? "Be the first to post." : "Join free and be the first to post."}
+          <b>{tab === "hiring" ? "No open jobs right now" : tab === "crew" ? "No availability posts yet" : "Nothing here yet"}</b>
+          {tab === "hiring" ? "New jobs show here the moment a company posts one." : v ? "Be the first to post." : "Join free and be the first to post."}
         </div>
       )}
       {posts.map((p) => (
         <PostCard key={p.id} p={p} v={v} back={q(tab)} />
       ))}
+      {tab === "crew" && (
+        <Link className="x-more" href="/feed/crew">
+          See all seafarers by rank and nationality →
+        </Link>
+      )}
       {posts.length === 25 && last && (
         <Link className="x-more" href={(tab === "for" ? "/feed?" : "/feed?tab=" + tab + "&") + "before=" + encodeURIComponent(last.created_at)}>
           Show older posts

@@ -1,76 +1,89 @@
-import Link from "next/link";
 import { getViewer } from "@/lib/feed/data";
 import Head from "../_ui/head";
-import { Ico } from "../_ui/icons";
+import ExploreList, { type Group } from "./explore-list";
 
-const TOOLS: [string, string][] = [
-  ["Draft Survey Pro", "/feed/v/tools/draft-survey-pro"], ["Draft Survey", "/feed/v/tools/draft-survey"], ["Oil Record Book", "/feed/v/tools/oil-record-book"],
-  ["Stability", "/feed/v/tools/stability"], ["CII Calculator", "/feed/v/tools/cii-calculator"], ["Distance & ETA", "/feed/v/tools/distance-eta"],
-  ["Cargo", "/feed/v/tools/cargo"], ["Lashing", "/feed/v/tools/lashing"], ["Interpolation Table", "/feed/v/tools/interpolation-table"], ["Tide", "/feed/v/tools/tide"],
-  ["Unit Converter", "/feed/v/tools/unit-converter"], ["COLREGs", "/feed/v/tools/colregs"], ["SOLAS", "/feed/v/tools/solas"], ["Ballast Water (BWM)", "/feed/v/tools/bwm"],
-  ["BMP5 Piracy", "/feed/v/tools/bmp5"], ["ISM Code", "/feed/v/tools/ism"], ["ISPS Code", "/feed/v/tools/isps"], ["IMDG", "/feed/v/tools/imdg"], ["MLC 2006", "/feed/v/tools/mlc"],
-  ["ITF", "/feed/v/tools/itf"], ["PSC Checklist", "/feed/v/tools/psc"], ["Vetting", "/feed/v/tools/vetting"], ["Certificates", "/feed/v/tools/certificates"],
-  ["Port Documentation", "/feed/v/tools/port-documentation"], ["Documents Generator", "/feed/v/tools/documents"], ["Flags", "/feed/v/tools/flags"], ["Visa Guide", "/feed/v/tools/visa"],
-  ["Ports", "/feed/v/tools/ports"], ["Medical Guide", "/feed/v/tools/medical"], ["Emergency", "/feed/v/tools/emergency"], ["Enclosed Space", "/feed/v/tools/enclosed-space"],
-  ["Fatigue", "/feed/v/tools/fatigue"], ["Heavy Weather", "/feed/v/tools/heavy-weather"], ["Ice Navigation", "/feed/v/tools/ice-navigation"], ["Maintenance", "/feed/v/tools/maintenance"], ["Claims", "/feed/v/tools/claims"],
-];
+const T = (t: string, s: string, slug: string, e: string) => ({ t, s, h: "/feed/v/tools/" + slug, e });
 
 export default async function Explore() {
   const v = await getViewer();
-  const Tile = ({ t, s, href, lock }: { t: string; s?: string; href: string; lock?: boolean }) => (
-    <Link className="x-gi" href={lock && !v ? "/feed/join" : href}>
-      {lock && !v && <span className="lk">{Ico.lock}</span>}
-      {t}
-      {s && <small>{s}</small>}
-    </Link>
-  );
+  const groups: Group[] = [
+    {
+      title: "Most used",
+      open: true,
+      items: [
+        { t: "Salary Index", s: "What every rank earns", h: "/feed/v/salary", e: "💵" },
+        { t: "Check my salary", s: "Is your offer fair?", h: "/feed/v/salary-check", e: "⚖️" },
+        { t: "Voyage Planner & Vessel Tracker", s: "Sea route, ETA, live ships", h: "/feed/v/vessel-tracker", e: "🧭" },
+        { t: "Career paths", s: "From cadet to master", h: "/feed/v/career-path", e: "📈" },
+      ],
+    },
+    {
+      title: v?.type === "company" ? "Company tools" : "My seafarer tools",
+      open: true,
+      items:
+        v?.type === "company"
+          ? [
+              { t: "My Fleet", s: "Crew per vessel", h: "/feed/v/fleet", e: "🚢" },
+              { t: "Find crew", s: "Search by rank and nationality", h: "/feed/crew", e: "🔎" },
+            ]
+          : [
+              { t: "My CV", s: "Build and share your CV", h: "/feed/v/cv", e: "📄", lock: true },
+              { t: "Document Vault", s: "Certificates with expiry reminders", h: "/feed/v/vault", e: "🗂️", lock: true },
+              { t: "Sea Time", s: "Your sea service log", h: "/feed/v/seatime", e: "⏱️", lock: true },
+              { t: "Rotation Radar", s: "Who is signing off soon", h: "/feed/v/radar", e: "📡", lock: true },
+            ],
+    },
+    {
+      title: "Calculators",
+      items: [
+        T("Draft Survey Pro", "Full draft survey", "draft-survey-pro", "📏"), T("Draft Survey", "Quick draft survey", "draft-survey", "📐"),
+        T("Stability", "GM and stability check", "stability", "⚓"), T("CII Calculator", "Carbon intensity rating", "cii-calculator", "🌿"),
+        T("Distance & ETA", "Distance, speed, arrival", "distance-eta", "🗺️"), T("Cargo", "Cargo calculations", "cargo", "📦"),
+        T("Lashing", "Lashing checks", "lashing", "🔗"), T("Interpolation Table", "Interpolate tables", "interpolation-table", "🔢"),
+        T("Tide", "Tide calculator", "tide", "🌊"), T("Unit Converter", "Maritime units", "unit-converter", "🔄"),
+      ],
+    },
+    {
+      title: "Rules & conventions",
+      items: [
+        T("COLREGs", "Rules of the road", "colregs", "🚦"), T("SOLAS", "Safety of life at sea", "solas", "🛟"), T("MLC 2006", "Seafarer rights", "mlc", "📜"),
+        T("ISM Code", "Safety management", "ism", "📋"), T("ISPS Code", "Ship and port security", "isps", "🛡️"), T("IMDG", "Dangerous goods", "imdg", "☢️"),
+        T("Ballast Water (BWM)", "Ballast water rules", "bwm", "💧"), T("BMP5 Piracy", "Piracy best practice", "bmp5", "🏴"), T("ITF", "ITF agreements", "itf", "🤝"),
+        T("PSC Checklist", "Port state control", "psc", "✅"), T("Vetting", "Tanker vetting", "vetting", "🔍"),
+      ],
+    },
+    {
+      title: "Safety & health",
+      items: [
+        T("Medical Guide", "First aid on board", "medical", "🩺"), T("Emergency", "Emergency procedures", "emergency", "🚨"),
+        T("Enclosed Space", "Entry checklist", "enclosed-space", "🧯"), T("Fatigue", "Rest hours", "fatigue", "😴"),
+        T("Heavy Weather", "Heavy weather checklist", "heavy-weather", "⛈️"), T("Ice Navigation", "Ice operations", "ice-navigation", "🧊"),
+      ],
+    },
+    {
+      title: "Papers, ports & visas",
+      items: [
+        T("Certificates", "STCW certificates", "certificates", "🎓"), T("Documents Generator", "Ship documents", "documents", "🖨️"),
+        T("Port Documentation", "Papers for port calls", "port-documentation", "🗃️"), T("Oil Record Book", "ORB entries", "oil-record-book", "🛢️"),
+        T("Maintenance", "Planned maintenance", "maintenance", "🔧"), T("Claims", "Claims guide", "claims", "🧾"), T("Flags", "Flag states", "flags", "🏳️"),
+        T("Visa Guide", "Crew visas", "visa", "🛂"), T("Ports", "Port information", "ports", "🏗️"),
+      ],
+    },
+    {
+      title: "Directory & reading",
+      items: [
+        { t: "Vessels", s: "Ship directory", h: "/feed/v/vessels", e: "🛳️" },
+        { t: "Companies", s: "Who hires on ShipCrewFinder", h: "/feed/v/companies", e: "🏢" },
+        { t: "Blog", s: "Guides for seafarers", h: "/feed/v/blog", e: "📰" },
+        { t: "About & FAQ", s: "How ShipCrewFinder works", h: "/feed/v/about", e: "ℹ️" },
+      ],
+    },
+  ];
   return (
     <>
       <Head title="Explore" />
-      <p className="x-pad" style={{ margin: 0, color: "var(--mu)" }}>Free tools for seafarers and companies. Open to everyone unless it shows a lock.</p>
-      <div className="x-sec">Voyage & vessels</div>
-      <div className="x-grid">
-        <Tile t="Voyage Planner" s="Sea route, ETA and fuel" href="/feed/v/vessel-tracker" />
-        <Tile t="Vessel Tracker" s="Live AIS map" href="/feed/v/vessel-tracker" />
-        <Tile t="Vessels" s="Ship directory" href="/feed/v/vessels" />
-      </div>
-      <div className="x-sec">Pay & careers</div>
-      <div className="x-grid">
-        <Tile t="Salary Index" s="Wages by rank" href="/feed/v/salary" />
-        <Tile t="Check my salary" s="Compare your offer" href="/feed/v/salary-check" />
-        <Tile t="Career paths" s="From cadet to master" href="/feed/v/career-path" />
-        <Tile t="Companies" s="Who hires on ShipCrewFinder" href="/feed/v/companies" />
-      </div>
-      <div className="x-sec">
-        For members <small>Free account</small>
-      </div>
-      <div className="x-grid">
-        <Tile t="Document Vault" s="Certificates and expiry reminders" href="/feed/v/vault" lock />
-        <Tile t="Sea Time" s="Your sea service log" href="/feed/v/seatime" lock />
-        <Tile t="Rotation Radar" s="Who is signing off soon" href="/feed/v/radar" lock />
-        <Tile t="My CV" s="Build and share your CV" href="/feed/v/cv" lock />
-      </div>
-      {v?.type === "company" && (
-        <>
-          <div className="x-sec">For companies</div>
-          <div className="x-grid">
-            <Tile t="My Fleet" s="Crew per vessel" href="/feed/v/fleet" />
-          </div>
-        </>
-      )}
-      <div className="x-sec">
-        Crew Toolkit <small>{TOOLS.length} tools</small>
-      </div>
-      <div className="x-grid">
-        {TOOLS.map(([t, h]) => (
-          <Tile key={h} t={t} href={h} />
-        ))}
-      </div>
-      <div className="x-sec">Read</div>
-      <div className="x-grid" style={{ paddingBottom: 24 }}>
-        <Tile t="Blog" s="Guides for seafarers" href="/feed/v/blog" />
-        <Tile t="FAQ & About" s="How ShipCrewFinder works" href="/feed/v/about" />
-      </div>
+      <ExploreList groups={groups} logged={!!v} />
+      <div style={{ height: 24 }} />
     </>
   );
 }

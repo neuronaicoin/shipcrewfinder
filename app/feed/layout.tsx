@@ -4,7 +4,9 @@ import { Manrope } from "next/font/google";
 import { getViewer, getCounts } from "@/lib/feed/data";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { rankLabel, initials, countryName } from "@/lib/feed/constants";
+import { unstable_cache } from "next/cache";
 import { LeftNav, TabBar } from "./_ui/nav";
+import PullRefresh from "./_ui/pull-refresh";
 import "./scf.css";
 
 const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-manrope", display: "swap" });
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-async function rail() {
+async function railNow() {
   try {
     const admin = createAdminClient();
     const d30 = new Date(Date.now() - 30 * 86400000).toISOString();
@@ -40,16 +42,19 @@ async function rail() {
   }
 }
 
+// Side panel content is the same for everyone: build it at most once a minute.
+const rail = unstable_cache(railNow, ["scf-rail"], { revalidate: 60 });
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const v = await getViewer();
-  const c = await getCounts(v);
-  const r = await rail();
+  const [c, r] = await Promise.all([getCounts(v), rail()]);
   const nv = v ? { type: v.type, name: v.name, sub: v.type === "company" ? "Company" : rankLabel(v.rank) || "Seafarer", initials: initials(v.name) } : null;
   return (
     <div className={"scf " + manrope.variable}>
       <div className="x-app">
         <LeftNav v={nv} n={c.notifications} m={c.messages} />
         <main className="x-main">{children}</main>
+        <PullRefresh />
         <aside className="x-right">
           <div className="x-box">
             <h3>{v?.type === "company" ? "Need crew fast?" : "Your next contract"}</h3>

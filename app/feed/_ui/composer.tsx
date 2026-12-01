@@ -96,7 +96,7 @@ export default function Composer({ kind, initials, rank, autoFocus, postsLeft }:
               <option key={x}>{x}</option>
             ))}
           </select>
-          <input name="from" placeholder="Available from, e.g. now or Feb 2026" aria-label="Available from" maxLength={40} style={{ gridColumn: "1/-1" }} />
+          <input name="from" placeholder="Ready to join: now, or e.g. March 2027" aria-label="Ready to join" maxLength={40} style={{ gridColumn: "1/-1" }} />
         </div>
       )}
       <div className="x-crow">

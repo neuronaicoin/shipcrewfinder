@@ -91,6 +91,7 @@ export async function createPost(_: FormState, form: FormData): Promise<FormStat
       .single();
     if (job?.id) {
       const jobId = job.id as string;
+      row.job_id = jobId;
       after(async () => {
         try { await sendJobAlerts(jobId); } catch { /* silent */ }
       });
