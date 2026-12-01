@@ -29,7 +29,7 @@ html[data-scfx=dark] .scf{--bg:#000;--fg:#e7e9ea;--ink:#e7e9ea;--mu:#71767b;--ln
 .x-main{width:600px;max-width:100%;min-height:100vh;border-left:1px solid var(--ln);border-right:1px solid var(--ln);padding-bottom:40px}
 .x-top{position:sticky;top:0;z-index:30;background:var(--hd);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
 .x-tt{display:flex;align-items:center;gap:20px;min-height:53px;padding:0 16px}
-.x-tt h1{font-size:20px;line-height:24px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x-tt h1,.x-tt .x-ttl{font-size:20px;line-height:24px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
 .scf .x-ib{width:36px;height:36px;display:grid;place-items:center;border-radius:99px;position:relative;border:0;background:none;color:var(--fg);cursor:pointer}.scf .x-ib:hover{background:var(--ch)}
 .scf .x-ib .x-dot{position:absolute;top:0;right:-4px}
 .x-tt>.x-ib:first-child{margin-left:-8px}
@@ -325,3 +325,6 @@ html:has(.scf),html:has(.scf) body{overscroll-behavior-y:none}
 .scf .x-faq summary::after{content:"+";color:var(--mu);font-size:20px;line-height:18px}
 .scf .x-faq details[open] summary::after{content:"–"}
 .scf .x-faq p{margin:0 0 14px;color:var(--mu);font-size:14.5px;line-height:21px}
+.scf .x-hero{padding:16px 16px 2px}
+.scf .x-hero h1{margin:0;font-size:26px;line-height:30px;font-weight:800;letter-spacing:-.02em;color:var(--fg)}
+.scf .x-hero p{margin:6px 0 0;color:var(--mu);font-size:15px;line-height:20px}

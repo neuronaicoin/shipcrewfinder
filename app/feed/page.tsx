@@ -129,6 +129,16 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           ))}
         </nav>
       </Head>
+      {tab === "for" && !v && !sp.before && (
+        <div className="x-hero">
+          <h1>
+            Your next contract.
+            <br />
+            No agency. No cut.
+          </h1>
+          <p>Seafarers and shipping companies, connected directly. Free for crew, 0% commission.</p>
+        </div>
+      )}
       {tab === "for" && st.crew > 0 && (
         <div className="x-big2">
           <Link href="/feed?tab=crew" className="x-bstat">

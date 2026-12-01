@@ -34,7 +34,7 @@ export default async function Head({ title, back, extra, children }: { title: st
               {Ico.back}
             </Link>
           )}
-          <h1>{title}</h1>
+          <div className="x-ttl" role="heading" aria-level={2}>{title}</div>
           {extra}
         </div>
         {children}
