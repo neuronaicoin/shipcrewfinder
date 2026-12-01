@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { addComment, sendChat, type FormState } from "@/lib/actions/feed";
+import MentionField from "./mention-field";
 
 export function CommentForm({ post }: { post: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(addComment, {});
@@ -17,7 +18,7 @@ export function CommentForm({ post }: { post: string }) {
   return (
     <form ref={ref} action={action} className="x-send">
       <input type="hidden" name="post" value={post} />
-      <input name="body" placeholder="Write a comment" aria-label="Comment" maxLength={600} autoComplete="off" required />
+      <MentionField name="body" placeholder="Write a comment · @ to tag" ariaLabel="Comment" maxLength={600} required resetKey={state.at} />
       <button className="x-btn gd" disabled={pending}>{pending ? "…" : "Reply"}</button>
       {state.error && <span className="x-err" role="alert">{state.error}</span>}
     </form>

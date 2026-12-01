@@ -6,6 +6,7 @@ import { ago } from "@/lib/feed/constants";
 import { markAllRead } from "@/lib/actions/feed";
 import Head from "../_ui/head";
 import { Ico } from "../_ui/icons";
+import MarkSeen from "../_ui/mark-seen";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,7 @@ export default async function Notifications() {
   const unread = list.some((n) => !n.read);
   return (
     <>
+      {unread && <MarkSeen />}
       <Head
         title="Notifications"
         extra={

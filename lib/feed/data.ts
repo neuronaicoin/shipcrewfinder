@@ -35,6 +35,8 @@ export type FeedPost = {
   created_at: string;
   about_id?: string | null;
   image_url?: string | null;
+  mentions?: string[] | null;
+  mentioned?: Author[];
   edited_at?: string | null;
   job_id?: string | null;
   author: Author;
@@ -44,7 +46,7 @@ export type FeedPost = {
 };
 
 const POST_COLS =
-  "id, author_id, author_kind, type, rank, vessel_type, location, join_text, salary, available_from, urgent, category, body, like_count, comment_count, apply_count, created_at, about_id, job_id, image_url, edited_at";
+  "id, author_id, author_kind, type, rank, vessel_type, location, join_text, salary, available_from, urgent, category, body, like_count, comment_count, apply_count, created_at, about_id, job_id, image_url, edited_at, mentions";
 
 type MeRow = { user_type: string; full_name: string | null; plan: string | null; visibility: string | null; name: string | null; rank: string | null; notifications: number; messages: number; is_admin: boolean };
 
@@ -80,7 +82,7 @@ export const getViewer = cache(async (): Promise<Viewer> => {
 export async function decorate(rows: Omit<FeedPost, "author" | "liked" | "saved" | "applied">[], viewer: Viewer): Promise<FeedPost[]> {
   if (!rows.length) return [];
   const supabase = await createClient();
-  const ids = Array.from(new Set(rows.map((r) => r.author_id).filter(Boolean))) as string[];
+  const ids = Array.from(new Set([...rows.map((r) => r.author_id), ...rows.flatMap((r) => (r as { mentions?: string[] | null }).mentions || [])].filter(Boolean))) as string[];
   const postIds = rows.map((r) => r.id);
   const [authorsRes, likesRes, savesRes, appsRes] = await Promise.all([
     ids.length ? supabase.rpc("feed_authors", { ids }) : Promise.resolve({ data: [] as unknown[] }),
@@ -101,6 +103,7 @@ export async function decorate(rows: Omit<FeedPost, "author" | "liked" | "saved"
       r.author_kind === "official" || !r.author_id
         ? { id: "official", kind: "official", name: "ShipCrewFinder", rank: null, nationality: null }
         : amap.get(r.author_id) || { id: r.author_id, kind: r.author_kind as "crew", name: "Member", rank: null, nationality: null },
+    mentioned: ((r as { mentions?: string[] | null }).mentions || []).map((m) => amap.get(m)).filter(Boolean) as Author[],
     liked: liked.has(r.id),
     saved: saved.has(r.id),
     applied: applied.has(r.id),

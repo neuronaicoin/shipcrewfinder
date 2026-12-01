@@ -1,5 +1,6 @@
 "use client";
 import PhotoField from "./photo-field";
+import MentionField from "./mention-field";
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -35,7 +36,7 @@ export default function Composer({ kind, initials, rank, autoFocus, postsLeft, a
   const MAX = type === "official" ? 1200 : 150;
   const [state, action, pending] = useActionState<FormState, FormData>(createPost, {});
   const formRef = useRef<HTMLFormElement>(null);
-  const taRef = useRef<HTMLTextAreaElement>(null);
+  const taRef = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -62,7 +63,7 @@ export default function Composer({ kind, initials, rank, autoFocus, postsLeft, a
       <div className="in">
         <div className="x-av g">{initials}</div>
         {type === "official" && <input type="hidden" name="official" value="1" />}
-        <textarea ref={taRef} name="body" rows={2} maxLength={MAX} placeholder={ph} aria-label="Post text" onChange={(e) => setLen(e.target.value.length)} />
+        <MentionField ref={taRef} name="body" multiline rows={2} maxLength={MAX} placeholder={ph + " · type @ to tag someone"} ariaLabel="Post text" onLength={setLen} resetKey={resetKey} />
       </div>
       <div className="x-ptype" role="tablist">
         {types.map(([k, l]) => (

@@ -328,3 +328,18 @@ html:has(.scf),html:has(.scf) body{overscroll-behavior-y:none}
 .scf .x-hero{padding:16px 16px 2px}
 .scf .x-hero h1{margin:0;font-size:26px;line-height:30px;font-weight:800;letter-spacing:-.02em;color:var(--fg)}
 .scf .x-hero p{margin:6px 0 0;color:var(--mu);font-size:15px;line-height:20px}
+/* @mentions */
+.scf .x-mf{position:relative;flex:1;min-width:0}
+.scf .x-mf>textarea,.scf .x-mf>input{width:100%}
+.scf .x-mlist{position:absolute;left:0;right:0;top:100%;z-index:40;margin-top:4px;background:var(--bg);border:1px solid var(--ln);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);overflow:hidden;max-height:300px;overflow-y:auto}
+.scf .x-mlist button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;background:none;text-align:left;cursor:pointer;color:var(--fg);font:inherit}
+.scf .x-mlist button:hover,.scf .x-mlist button:focus{background:var(--hv)}
+.scf .x-mlist .x-av{width:34px;height:34px;font-size:13px}
+.scf .x-mlist span{display:flex;flex-direction:column;min-width:0}.scf .x-mlist b{font-size:14.5px}.scf .x-mlist small{font-size:12.5px;color:var(--mu)}
+.scf .x-mention{color:#1d6fd8;font-weight:700}html[data-scfx=dark] .scf .x-mention{color:#6cb2ff}
+.scf .x-mention:hover{text-decoration:underline}
+/* wide work tools (My Fleet, crew planning, CV, Vault…) */
+.scf .x-app:has(.x-wide) .x-right{display:none}
+.scf .x-main:has(.x-wide){width:1040px;max-width:100%}
+@media(max-width:1280px){.scf .x-main:has(.x-wide){width:auto;flex:1;min-width:0}}
+.scf .x-frame.x-wide .wrap{max-width:100%}

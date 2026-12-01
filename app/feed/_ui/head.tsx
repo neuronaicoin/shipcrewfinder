@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Ico } from "./icons";
 import { ThemeButton } from "./nav";
+import BackButton from "./back-button";
 import { getViewer, getCounts } from "@/lib/feed/data";
 
 // Phone header (logo, theme, bell) and the sticky page title bar. Children render inside the sticky bar (tabs, filters).
@@ -29,11 +30,7 @@ export default async function Head({ title, back, extra, children }: { title: st
       </div>
       <div className="x-top">
         <div className="x-tt">
-          {back && (
-            <Link className="x-ib" href={back} aria-label="Back">
-              {Ico.back}
-            </Link>
-          )}
+          <BackButton fallback={back} />
           <div className="x-ttl" role="heading" aria-level={2}>{title}</div>
           {extra}
         </div>

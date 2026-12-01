@@ -3,6 +3,7 @@ import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { editPost, type FormState } from "@/lib/actions/feed";
 import PhotoField from "./photo-field";
+import MentionField from "./mention-field";
 import { Ico } from "./icons";
 
 export default function EditPost({ id, body, image }: { id: string; body: string; image?: string | null }) {
@@ -27,7 +28,7 @@ export default function EditPost({ id, body, image }: { id: string; body: string
     <form action={action} className="x-editf">
       <input type="hidden" name="id" value={id} />
       {removed && <input type="hidden" name="removeImage" value="1" />}
-      <textarea name="body" defaultValue={body} maxLength={150} rows={3} autoFocus onChange={(e) => setLen(e.target.value.length)} aria-label="Edit post text" />
+      <MentionField name="body" defaultValue={body} maxLength={150} rows={3} multiline autoFocus onLength={setLen} ariaLabel="Edit post text" />
       <div className="x-crow">
         <PhotoField initial={removed ? null : image} onRemoveInitial={() => setRemoved(true)} />
         <span className={"x-count" + (len > 135 ? " warn" : "")}>{len}/150</span>

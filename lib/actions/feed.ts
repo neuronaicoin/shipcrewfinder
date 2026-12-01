@@ -54,6 +54,24 @@ async function savePostImage(f: FormDataEntryValue | null, uid: string): Promise
   return { url: admin.storage.from("feed").getPublicUrl(path).data.publicUrl, path };
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// People tagged with @ (picked from the list in the form), at most 5.
+function parseMentions(form: FormData, self: string): string[] {
+  return Array.from(new Set(String(form.get("mentions") || "").split(",").map((x) => x.trim()).filter((x) => UUID.test(x) && x !== self))).slice(0, 5);
+}
+async function notifyMentions(ids: string[], fromId: string, postId: string, where: "post" | "comment") {
+  if (!ids.length) return;
+  const admin = createAdminClient();
+  const { data: a } = await admin.rpc("feed_authors", { ids: [fromId] });
+  const who = ((a || []) as { name: string }[])[0]?.name || "Someone";
+  await admin.from("notifications").insert(
+    ids.map((id) => ({
+      user_id: id, type: "feed_mention", title: "You were tagged",
+      message: `${who} tagged you in a ${where}.`, link: "/feed/post/" + postId, read: false,
+    })),
+  );
+}
+
 const feedPath = (url?: string | null) => url?.match(/\/feed\/(.+)$/)?.[1] || null;
 
 // Edit your own post: text and photo. Shows "edited" on the post.
@@ -72,7 +90,18 @@ export async function editPost(_: FormState, form: FormData): Promise<FormState>
   const image_url = pic.url ? pic.url : form.get("removeImage") === "1" ? null : old;
   if (post.type === "update" && !body && !image_url) return { error: "Write something or add a photo." };
   const admin = createAdminClient();
-  const { error } = await admin.from("feed_posts").update({ body, image_url, edited_at: new Date().toISOString() }).eq("id", id).eq("author_id", user.id);
+  const { data: prevRow } = await admin.from("feed_posts").select("mentions").eq("id", id).maybeSingle();
+  const prev = ((prevRow?.mentions as string[] | null) || []).filter((m) => body.includes("@"));
+  const added = parseMentions(form, user.id).filter((m) => !prev.includes(m));
+  const mentions = Array.from(new Set([...prev, ...added])).slice(0, 5);
+  const { error } = await admin.from("feed_posts").update({ body, image_url, edited_at: new Date().toISOString(), mentions: mentions.length ? mentions : null }).eq("id", id).eq("author_id", user.id);
+  if (!error && added.length) {
+    try {
+      await notifyMentions(added, user.id, id, "post");
+    } catch {
+      /* ignore */
+    }
+  }
   if (error) {
     if (pic.path) await admin.storage.from("feed").remove([pic.path]);
     return { error: "Could not save. Please try again." };
@@ -167,7 +196,16 @@ export async function createPost(_: FormState, form: FormData): Promise<FormStat
   if (type === "update" && !body && !pic.url) return { error: "Write something or add a photo." };
   if (pic.url) row.image_url = pic.url;
 
-  const { error } = await supabase.from("feed_posts").insert(row);
+  const mentions = parseMentions(form, user.id);
+  if (mentions.length) row.mentions = mentions;
+  const { data: created, error } = await supabase.from("feed_posts").insert(row).select("id").single();
+  if (!error && created?.id && mentions.length) {
+    try {
+      await notifyMentions(mentions, user.id, created.id as string, "post");
+    } catch {
+      /* the post is saved even if a notification fails */
+    }
+  }
   if (error && pic.path) await createAdminClient().storage.from("feed").remove([pic.path]);
   if (error) {
     if (/DAILY_LIMIT/.test(error.message)) return { error: "You can post up to 5 times a day. Try again tomorrow." };
@@ -221,8 +259,14 @@ export async function addComment(_: FormState, form: FormData): Promise<FormStat
   if (hasContactLeak(body)) return { error: "Links and email addresses are not allowed." };
   const { data: recent } = await supabase.from("feed_comments").select("created_at").eq("author_id", user.id).order("created_at", { ascending: false }).limit(1);
   if (recent?.[0] && Date.now() - new Date(recent[0].created_at as string).getTime() < 8000) return { error: "Please wait a few seconds." };
-  const { error } = await supabase.from("feed_comments").insert({ post_id: id, author_id: user.id, body });
+  const mentions = parseMentions(form, user.id);
+  const { error } = await supabase.from("feed_comments").insert({ post_id: id, author_id: user.id, body, ...(mentions.length ? { mentions } : {}) });
   if (error) return { error: "Could not send. Please try again." };
+  try {
+    await notifyMentions(mentions, user.id, id, "comment");
+  } catch {
+    /* ignore */
+  }
   const { data: p } = await supabase.from("feed_posts").select("author_id").eq("id", id).maybeSingle();
   if (p?.author_id && p.author_id !== user.id) {
     await supabase.from("notifications").insert({

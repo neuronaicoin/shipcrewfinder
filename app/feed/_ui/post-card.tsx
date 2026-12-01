@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Av from "./avatar";
 import EditPost from "./edit-post";
+import MentionText from "./mention-text";
 import type { FeedPost, Viewer } from "@/lib/feed/data";
 import { ago, countryName, deptOf, flag, initials, rankLabel } from "@/lib/feed/constants";
 import { deletePost } from "@/lib/actions/feed";
@@ -96,10 +97,10 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
         )}
         {p.body &&
           (full ? (
-            <p className="x-txt">{p.body}</p>
+            <p className="x-txt"><MentionText text={p.body} people={p.mentioned} /></p>
           ) : (
             <Link href={"/feed/post/" + p.id} style={{ display: "block" }}>
-              <p className="x-txt">{p.body.length > 420 ? p.body.slice(0, 400) + "…" : p.body}</p>
+              <p className="x-txt"><MentionText text={p.body.length > 420 ? p.body.slice(0, 400) + "…" : p.body} people={p.mentioned} /></p>
             </Link>
           ))}
         {p.image_url && (

@@ -7,6 +7,7 @@ import { deleteComment } from "@/lib/actions/feed";
 import Head from "../../_ui/head";
 import PostCard from "../../_ui/post-card";
 import { CommentForm } from "../../_ui/comment-form";
+import MentionText from "../../_ui/mention-text";
 import { Ico } from "../../_ui/icons";
 
 export const dynamic = "force-dynamic";
@@ -22,19 +23,19 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const supabase = await createClient();
   const { data: cm } = await supabase
     .from("feed_comments")
-    .select("id, author_id, body, created_at")
+    .select("id, author_id, body, created_at, mentions")
     .eq("post_id", id)
     .is("deleted_at", null)
     .order("created_at", { ascending: true })
     .limit(200);
-  const comments = (cm || []) as { id: string; author_id: string; body: string; created_at: string }[];
+  const comments = (cm || []) as { id: string; author_id: string; body: string; created_at: string; mentions: string[] | null }[];
   const mine = !!v && p.author_id === v.id;
   let applicants: { crew_id: string; created_at: string }[] = [];
   if (mine && p.type === "hiring") {
     const { data } = await supabase.from("feed_applications").select("crew_id, created_at").eq("post_id", id).order("created_at", { ascending: false });
     applicants = (data || []) as typeof applicants;
   }
-  const ids = Array.from(new Set([...comments.map((c) => c.author_id), ...applicants.map((a) => a.crew_id)]));
+  const ids = Array.from(new Set([...comments.map((c) => c.author_id), ...comments.flatMap((c) => c.mentions || []), ...applicants.map((a) => a.crew_id)]));
   const { data: au } = ids.length ? await supabase.rpc("feed_authors", { ids }) : { data: [] };
   const amap = new Map(((au || []) as A[]).map((a) => [a.id, a]));
 
@@ -92,7 +93,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                   </form>
                 )}
               </div>
-              <div className="x-txt">{c.body}</div>
+              <div className="x-txt"><MentionText text={c.body} people={(c.mentions || []).map((m) => amap.get(m)).filter(Boolean) as never} /></div>
             </div>
           </div>
         );

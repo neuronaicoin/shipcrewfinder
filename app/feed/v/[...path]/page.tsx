@@ -188,6 +188,9 @@ async function nest(key: string, node: React.ReactNode, params: Record<string, s
   return out;
 }
 
+// Work tools with wide tables and forms: use the full screen width like the old site.
+const WIDE = new Set(["fleet", "fleet/[vesselId]", "fleet/[vesselId]/[crewId]", "cv", "vault", "seatime", "radar", "vessel-tracker", "requests", "tools/draft-survey-pro", "tools/maintenance", "tools/oil-record-book", "tools/interpolation-table"]);
+
 export default async function Wrapped({ params, searchParams }: { params: Promise<{ path: string[] }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { path } = await params;
   const sp = await searchParams;
@@ -198,7 +201,7 @@ export default async function Wrapped({ params, searchParams }: { params: Promis
   return (
     <>
       <Head title={title(m.key, path)} back={back} />
-      <div className="x-frame">
+      <div className={"x-frame" + (WIDE.has(m.key) ? " x-wide" : "")}>
         {await nest(m.key, <Page params={Promise.resolve(m.params)} searchParams={Promise.resolve(sp)} />, m.params)}
       </div>
       <FrameLinks />
