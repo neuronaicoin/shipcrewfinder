@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Av from "./avatar";
 import type { FeedPost, Viewer } from "@/lib/feed/data";
-import { ago, initials, rankLabel, countryName } from "@/lib/feed/constants";
+import { ago, countryName, deptOf, flag, initials, rankLabel } from "@/lib/feed/constants";
 import { deletePost } from "@/lib/actions/feed";
 import { Ico } from "./icons";
 import PostActions from "./post-actions";
@@ -25,7 +25,8 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
     ? p.category || "Update"
     : p.author.kind === "company"
       ? "Company"
-      : [rankLabel(p.author.rank), countryName(p.author.nationality)].filter(Boolean).join(" · ") || "Seafarer";
+      : [flag(p.author.nationality), countryName(p.author.nationality)].filter(Boolean).join(" ");
+  const authorRank = !isOfficial && p.author.kind !== "company" ? rankLabel(p.author.rank) : "";
 
   return (
     <article className="x-post">
@@ -34,7 +35,7 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
           <div className="x-av g">{Ico.anchor}</div>
         ) : (
           <Link href={prof} aria-label={p.author.name}>
-            <Av name={p.author.name} src={p.author.avatar} cls={p.author.kind === "company" ? "n" : ""} />
+            <Av name={p.author.name} src={p.author.avatar} cls={p.author.kind === "company" ? "n" : "d-" + deptOf(p.author.rank)} />
           </Link>
         )}
       </div>
@@ -42,8 +43,9 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
         <div className="x-ph">
           {isOfficial ? <b>{p.author.name}</b> : <Link href={prof}><b>{p.author.name}</b></Link>}
           {isOfficial && Ico.tick}
+          {authorRank && <span className="x-rk">{authorRank}</span>}
           <span>
-            · {sub} · {ago(p.created_at)}
+            {sub ? "· " + sub + " " : ""}· {ago(p.created_at)}
           </span>
           {mine && (
             <form action={deletePost} style={{ marginLeft: "auto" }}>
@@ -62,8 +64,8 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
               <span className="x-tag">Hiring</span>
               {p.vessel_type && <span className="x-tag bl">{p.vessel_type}</span>}
             </div>
-            <Link className="x-card" href={"/feed/post/" + p.id}>
-              <h4>{rankLabel(p.rank)}</h4>
+            <Link className="x-card x-hic" href={"/feed/post/" + p.id}>
+              <h4 className="x-gold">{rankLabel(p.rank)}</h4>
               <div className="x-meta">
                 {p.location && <span>{p.location}</span>}
                 {p.salary && <b>{p.salary}</b>}
@@ -73,21 +75,22 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
           </>
         )}
         {p.type === "available" && (
-          <>
-            <div style={{ marginTop: 4 }}>
-              <span className="x-tag ok">Available</span>
-              {p.vessel_type && <span className="x-tag bl">{p.vessel_type}</span>}
+          <div className="x-card x-avc">
+            <div className="x-avtop">
+              <i className="x-dot" aria-hidden />
+              Looking for work
             </div>
-            <div className="x-card">
-              <h4>{rankLabel(p.rank)}</h4>
-              <div className="x-meta">
-                <span>Looking for work</span>
+            <h4 className="x-gold">{rankLabel(p.rank)}</h4>
+            <div className="x-pills">
+              <span className="ok">Ready to join {readyText(p.available_from)}</span>
+              {p.vessel_type && <span>🚢 {p.vessel_type}</span>}
+              {p.author.nationality && (
                 <span>
-                  Ready to join <b>{readyText(p.available_from)}</b>
+                  {flag(p.author.nationality)} {countryName(p.author.nationality)}
                 </span>
-              </div>
+              )}
             </div>
-          </>
+          </div>
         )}
         {p.body &&
           (full ? (

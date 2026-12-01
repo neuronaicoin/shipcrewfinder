@@ -6,7 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { maybePostOfficial } from "@/lib/feed/official";
 import { syncFeed } from "@/lib/feed/sync";
-import { initials } from "@/lib/feed/constants";
+import { initials, rankLabel, deptOf, flag } from "@/lib/feed/constants";
+import Av from "./_ui/avatar";
 import Head from "./_ui/head";
 import PostCard from "./_ui/post-card";
 import Composer from "./_ui/composer";
@@ -62,6 +63,19 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
       /* never affects the page */
     }
   });
+  // Seafarers ready to join now, shown as a row of round pictures (real profiles only)
+  let ready: { id: string; name: string; rank: string | null; nationality: string | null; avatar?: string | null }[] = [];
+  if (tab === "for" && !sp.before) {
+    const sb = await createClient();
+    const { data: rs } = await sb.rpc("feed_crew_search", { p_rank: null, p_nat: null, p_vessel: null, p_now: true, p_limit: 15, p_offset: 0 });
+    const ids = ((rs || []) as { id: string }[]).map((r) => r.id);
+    if (ids.length) {
+      const { data: au } = await sb.rpc("feed_authors", { ids });
+      const byId = new Map(((au || []) as typeof ready).map((a) => [a.id, a]));
+      ready = ids.map((i) => byId.get(i)).filter(Boolean) as typeof ready;
+    }
+  }
+  const QUICK = ["MASTER", "CHIEF OFFICER", "2ND OFFICER", "CHIEF ENGINEER", "2ND ENGINEER", "3RD ENGINEER", "ETO", "BOSUN", "A/B", "CHIEF COOK"];
   const q = (t: string) => (t === "for" ? "/feed" : "/feed?tab=" + t);
   const last = posts[posts.length - 1];
 
@@ -136,6 +150,37 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           </>
         );
       })()}
+      {tab === "for" && ready.length > 0 && (
+        <section className="x-strip" aria-label="Ready to join now">
+          <h3>
+            <span>🟢 Ready to join now</span>
+            <Link href="/feed/crew?now=1">See all</Link>
+          </h3>
+          <div className="x-srow">
+            {ready.map((r) => (
+              <Link key={r.id} className="x-st" href={"/feed/crew/" + r.id}>
+                <Av name={r.name} src={r.avatar} cls={"d-" + deptOf(r.rank)} />
+                <b>{rankLabel(r.rank)}</b>
+                <small>
+                  {flag(r.nationality)} {r.name}
+                </small>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      {tab === "for" && (
+        <>
+          <div className="x-rlab">{v?.type === "company" ? "Find crew by rank" : "Jobs by rank"}</div>
+          <nav className="x-rchips" aria-label="Quick rank search">
+            {QUICK.map((r) => (
+              <Link key={r} href={(v?.type === "company" ? "/feed/crew?rank=" : "/feed/jobs?rank=") + encodeURIComponent(r)}>
+                {rankLabel(r)}
+              </Link>
+            ))}
+          </nav>
+        </>
+      )}
       {v && <Composer kind={v.type} initials={initials(v.name)} rank={v.rank} autoFocus={sp.compose === "1"} postsLeft={postsLeft} />}
       {posts.length === 0 && !sp.before && (
         <div className="x-empty">

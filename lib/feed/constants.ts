@@ -58,3 +58,19 @@ export function availabilityLabel(v?: string | null): string {
 export function initials(n?: string | null): string {
   return (n || "?").split(/\s+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 }
+
+// Department of a rank, used to colour avatars (deck blue, engine orange, catering purple).
+export function deptOf(rank?: string | null): "deck" | "engine" | "catering" | "other" {
+  if (!rank) return "other";
+  const r = rank.toUpperCase();
+  if (SHIP_RANKS["Engine Department"].includes(r) || /ENGINE|ENG\.|ETO|ELECTRIC|MOTORMAN|OILER|WIPER/.test(r)) return "engine";
+  if (SHIP_RANKS["Catering Department"].includes(r) || /COOK|CHEF|STEW|MESS|GALLEY|INTERIOR|PURSER/.test(r)) return "catering";
+  if (SHIP_RANKS["Deck Department"].includes(r) || /CAPTAIN|MATE|OFFICER|DECK|BOSUN|MASTER/.test(r)) return "deck";
+  return "other";
+}
+
+// 🇹🇷 style flag from a two-letter country code
+export function flag(code?: string | null): string {
+  if (!code || !/^[A-Za-z]{2}$/.test(code)) return "";
+  return String.fromCodePoint(...code.toUpperCase().split("").map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+}
