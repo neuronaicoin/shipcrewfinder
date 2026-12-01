@@ -177,3 +177,6 @@ details.x-det>summary{list-style:none;cursor:pointer}details.x-det>summary::-web
  .x-acts>.x-btn{margin-left:auto}}
 @media (max-width:360px){.x-pick,.x-extra{grid-template-columns:minmax(0,1fr)}.scf .x-ac{padding:0 5px}.scf .x-ask small{display:none}}
 @media (prefers-reduced-motion:reduce){.scf *{transition:none!important}}
+/* embedded old pages: their own site header, footer and "back to homepage" links are replaced by the app frame */
+.x-frame header:has(a[href="/"]),.x-frame header:has(a[href="/feed"]),.x-frame header.top,.x-frame header.scf-top,.x-frame nav.scf-nav,.x-frame footer,.x-frame a.back,.x-frame a[class$="-back"]{display:none!important}
+.x-frame{overflow-x:hidden;max-width:100%}
