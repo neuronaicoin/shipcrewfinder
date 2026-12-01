@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import SiteHeader from "@/app/components/site-header";
 import CvActions from "@/app/components/cv-actions";
@@ -39,7 +40,7 @@ export default async function CvPage({
     { data: contracts },
     { data: docs },
   ] = await Promise.all([
-    supabase
+    createAdminClient()
       .from("profiles")
       .select("user_type, full_name, country, phone, email, photo_url, cv_share_code, cv_show_contact")
       .eq("id", user.id)

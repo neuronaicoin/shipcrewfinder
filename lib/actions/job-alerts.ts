@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
 
 /**
@@ -21,7 +22,7 @@ export async function toggleJobAlert(formData: FormData) {
   if (!user) return;
 
   // Company hesapları alarm kuramaz
-  const { data: profile } = await supabase
+  const { data: profile } = await createAdminClient()
     .from("profiles")
     .select("user_type, email")
     .eq("id", user.id)

@@ -19,7 +19,7 @@ async function me() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { supabase, user: null, profile: null };
-  const { data: profile } = await supabase.from("profiles").select("id, user_type, full_name, email, plan").eq("id", user.id).maybeSingle();
+  const { data: profile } = await createAdminClient().from("profiles").select("id, user_type, full_name, email, plan").eq("id", user.id).maybeSingle();
   return { supabase, user, profile };
 }
 

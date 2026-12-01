@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { uploadCrewCV } from "@/lib/actions/profile";
 import Link from "next/link";
@@ -21,7 +22,7 @@ export default async function CrewStep4Page() {
 
   const isShip = profile?.user_type === "seafarer";
   const detailsTable = isShip ? "seafarer_details" : "yacht_details";
-  const { data: details } = await supabase
+  const { data: details } = await createAdminClient()
     .from(detailsTable)
     .select("cv_url")
     .eq("id", user.id)

@@ -23,7 +23,7 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
   if (p.type === "available" && !mine && p.author_id) primary = v?.type === "company" ? "offer" : null;
 
   const sub = isOfficial
-    ? p.category || "Update"
+    ? "@shipcrewfinder"
     : p.author.kind === "company"
       ? "Company"
       : [flag(p.author.nationality), countryName(p.author.nationality)].filter(Boolean).join(" ");

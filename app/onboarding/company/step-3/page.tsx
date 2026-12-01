@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { completeCompanyOnboarding } from "@/lib/actions/profile";
 import Link from "next/link";
@@ -13,7 +14,7 @@ export default async function CompanyStep3Page() {
   if (!user) redirect("/login");
 
   // Mevcut değerleri çek — edit modunda dolu göster
-  const { data: profile } = await supabase
+  const { data: profile } = await createAdminClient()
     .from("profiles")
     .select("phone")
     .eq("id", user.id)

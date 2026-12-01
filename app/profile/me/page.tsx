@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import SiteHeader from "@/app/components/site-header";
 import Link from "next/link";
@@ -35,9 +36,9 @@ export default async function MyProfilePage({
     { data: companyDetails },
     { count: unreadCount },
   ] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", user.id).single(),
-    supabase.from("seafarer_details").select("*").eq("id", user.id).maybeSingle(),
-    supabase.from("yacht_details").select("*").eq("id", user.id).maybeSingle(),
+    createAdminClient().from("profiles").select("*").eq("id", user.id).single(),
+    createAdminClient().from("seafarer_details").select("*").eq("id", user.id).maybeSingle(),
+    createAdminClient().from("yacht_details").select("*").eq("id", user.id).maybeSingle(),
     supabase.from("company_details").select("*").eq("id", user.id).maybeSingle(),
     supabase
       .from("notifications")

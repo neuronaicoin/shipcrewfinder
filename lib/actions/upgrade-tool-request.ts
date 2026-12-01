@@ -27,7 +27,7 @@ export async function requestToolUpgrade(formData: FormData): Promise<void> {
   if (!user) redirect("/login");
 
   const [{ data: profile }, { data: seafarerDetails }] = await Promise.all([
-    supabase.from("profiles").select("full_name, email").eq("id", user.id).single(),
+    createAdminClient().from("profiles").select("full_name, email").eq("id", user.id).single(),
     supabase.from("seafarer_details").select("rank").eq("id", user.id).maybeSingle(),
   ]);
 

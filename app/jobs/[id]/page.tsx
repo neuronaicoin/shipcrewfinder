@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getSortedCountries } from "@/lib/constants/countries";
@@ -99,7 +100,7 @@ export default async function JobDetailPage({
   }
 
   const [{ data: companyProfile }, { data: companyDetails }, { data: ratingData }] = await Promise.all([
-    supabase
+    createAdminClient()
       .from("profiles")
       .select("full_name, email, phone, country")
       .eq("id", job.company_id)

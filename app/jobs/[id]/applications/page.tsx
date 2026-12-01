@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect, notFound } from "next/navigation";
 import SiteHeader from "@/app/components/site-header";
 import ApplicationControls from "@/app/components/application-controls";
@@ -75,7 +76,7 @@ export default async function JobApplicationsPage({
 
   if (applicantIds.length > 0) {
     const [{ data: profiles }, { data: sfDetails }, { data: ytDetails }] = await Promise.all([
-      supabase
+      createAdminClient()
         .from("profiles")
         .select("id, full_name, user_type, country, cv_share_code")
         .in("id", applicantIds),

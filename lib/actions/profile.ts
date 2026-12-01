@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
@@ -17,14 +18,13 @@ async function notifyMatchingCompanies(
   try {
     if (!crewRank) return;
 
-    const { data: matchingCompanies } = await supabase
+    const { data: matchingCompanies } = await createAdminClient()
       .from("company_details")
       .select("id, company_name, hiring_for_ranks, profiles!inner(email, full_name, visibility)")
       .contains("hiring_for_ranks", [crewRank]);
 
     if (!matchingCompanies || matchingCompanies.length === 0) return;
 
-    const { createAdminClient } = await import("@/lib/supabase/admin");
     const admin = createAdminClient();
     const { data: secret } = await admin
       .from("app_secrets")
@@ -388,8 +388,7 @@ export async function completeCrewOnboarding(formData: FormData): Promise<void> 
   // ── Davet ödülü: 2 başarılı davet = kalıcı PREMIUM rozeti ──
   if (profile.referred_by && !profile.referral_rewarded) {
     try {
-      const { createAdminClient } = await import("@/lib/supabase/admin");
-      const admin = createAdminClient();
+        const admin = createAdminClient();
 
       const referrerId = profile.referred_by as string;
 
@@ -470,10 +469,9 @@ export async function completeCrewOnboarding(formData: FormData): Promise<void> 
   // ── Tüm yeni crew üyelerine: hoş geldin + Premium davet sistemi bilgisi maili ──
   if (profile.user_type === "seafarer" || profile.user_type === "yacht") {
     try {
-      const { createAdminClient } = await import("@/lib/supabase/admin");
-      const admin = createAdminClient();
+        const admin = createAdminClient();
 
-      const { data: refProfile } = await supabase
+      const { data: refProfile } = await createAdminClient()
         .from("profiles")
         .select("email, full_name, referral_code")
         .eq("id", user.id)

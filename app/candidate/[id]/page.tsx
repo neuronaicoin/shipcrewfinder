@@ -147,7 +147,7 @@ export default async function CandidatePage({
   }
 
   // Candidate profile
-  const { data: profile } = await supabase
+  const { data: profile } = await createAdminClient()
     .from("profiles")
     .select("id, user_type, full_name, email, phone, country, visibility, cv_share_code")
     .eq("id", id)
@@ -239,14 +239,14 @@ export default async function CandidatePage({
   // Details
   let details: Record<string, unknown> | null = null;
   if (profile.user_type === "seafarer") {
-    const { data } = await supabase
+    const { data } = await createAdminClient()
       .from("seafarer_details")
       .select("*")
       .eq("id", id)
       .single();
     details = data;
   } else {
-    const { data } = await supabase
+    const { data } = await createAdminClient()
       .from("yacht_details")
       .select("*")
       .eq("id", id)

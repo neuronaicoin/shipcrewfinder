@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { notFound, redirect } from "next/navigation";
 import { getViewer, getProfile, getPosts } from "@/lib/feed/data";
 import ProfileHead from "../../_ui/profile-head";
@@ -34,11 +35,11 @@ export default async function CrewProfile({ params }: { params: Promise<{ id: st
   let access: CvAccess | null = null;
   let full: { name: string; email: string | null; phone: string | null; cv: string | null; lastVessel: string | null; lastCompany: string | null; docs: [string, string | null][] } | null = null;
   if (v?.type === "company") {
-    const { data: prof } = await supabase.from("profiles").select("full_name, email, phone, passport_expiry, seaman_book_expiry, stcw_expiry, medical_expiry").eq("id", id).maybeSingle();
+    const { data: prof } = await createAdminClient().from("profiles").select("full_name, email, phone, passport_expiry, seaman_book_expiry, stcw_expiry, medical_expiry").eq("id", id).maybeSingle();
     access = await openCv(v.id, id, (prof?.email as string) || null, (prof?.full_name as string) || null);
     if (access.state === "open" && prof) {
       const table = c.kind === "yacht" ? "yacht_details" : "seafarer_details";
-      const { data: det } = await supabase.from(table).select("*").eq("id", id).maybeSingle();
+      const { data: det } = await createAdminClient().from(table).select("*").eq("id", id).maybeSingle();
       const d = (det || {}) as Record<string, unknown>;
       full = {
         name: (prof.full_name as string) || "Seafarer",

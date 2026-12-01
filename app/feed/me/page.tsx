@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getViewer, getPosts, decorate, getProfile, type FeedPost } from "@/lib/feed/data";
 import { saveBio, removeProfileImage } from "@/lib/actions/feed-profile";
 import ProfileHead from "../_ui/profile-head";
@@ -191,8 +192,8 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
   // ───────────── Seafarer ─────────────
   const table = v.userType === "yacht" ? "yacht_details" : "seafarer_details";
   const [{ data: prof }, { data: det }, { data: apps }, { data: saves }, { data: docs }, { data: alerts }] = await Promise.all([
-    supabase.from("profiles").select("full_name, phone, country").eq("id", v.id).maybeSingle(),
-    supabase.from(table).select("*").eq("id", v.id).maybeSingle(),
+    createAdminClient().from("profiles").select("full_name, phone, country").eq("id", v.id).maybeSingle(),
+    createAdminClient().from(table).select("*").eq("id", v.id).maybeSingle(),
     supabase.from("feed_applications").select("post_id, created_at").eq("crew_id", v.id).order("created_at", { ascending: false }).limit(30),
     supabase.from("feed_saves").select("post_id, created_at").eq("user_id", v.id).order("created_at", { ascending: false }).limit(20),
     supabase.from("crew_documents").select("id, doc_type, name, expiry_date").eq("user_id", v.id).order("expiry_date", { ascending: true }).limit(40),

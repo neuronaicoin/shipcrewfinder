@@ -73,7 +73,7 @@ export default async function OnboardingCompletePage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: profile } = await supabase
+  const { data: profile } = await createAdminClient()
     .from("profiles")
     .select("full_name, user_type, email, referral_code")
     .eq("id", user.id)
