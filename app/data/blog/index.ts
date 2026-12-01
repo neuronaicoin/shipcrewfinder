@@ -33,6 +33,16 @@ import seafarerPayslipExplained from "./seafarer-payslip-explained-basic-wage-ov
 import shipJobPostingGuideCompanies from "./how-to-write-ship-crew-job-posting-attract-qualified-officers";
 import seafarerOnboardingChecklistCompanies from "./seafarer-onboarding-checklist-shipping-companies-offer-to-sign-on";
 // Her yeni yazıyı buraya import et + posts dizisine ekle
+import etoCareerGuide2026 from "./electro-technical-officer-eto-career-guide-certificates-salary-2026";
+import shipCookCareerGuide2026 from "./how-to-become-a-ship-cook-chief-cook-career-guide-2026";
+import bosunDutiesCareerGuide2026 from "./bosun-job-description-duties-career-path-2026";
+import offshoreVesselJobsGuide2026 from "./offshore-vessel-jobs-psv-ahts-crew-guide-2026";
+import cruiseShipOfficerJobs2026 from "./cruise-ship-officer-jobs-deck-engine-guide-2026";
+import enclosedSpaceEntryGuide2026 from "./enclosed-space-entry-permit-atmosphere-testing-guide-2026";
+import mooringSnapBackSafety2026 from "./mooring-operations-snap-back-zone-safety-guide-2026";
+import pilotLadderSolas2028 from "./pilot-ladder-rules-solas-v23-2028-changes-guide";
+import bunkeringChecklistEngineers2026 from "./bunkering-procedure-checklist-engineers-marpol-annex-vi-2026";
+import umsDutyEngineerGuide2026 from "./unmanned-machinery-space-ums-duty-engineer-guide-2026";
 import piInjuryCompensationClaimProcess from "./pi-injury-compensation-claim-process-guide-2026";
 import overstayedContractMlcRights from "./overstayed-contract-mlc-2006-rights-guide-2026";
 import itfComplaintStepsGuide from "./itf-complaint-steps-unpaid-wages-company-bankruptcy-2026";
@@ -147,6 +157,16 @@ import seafarerJobSearchTips2026 from "./seafarer-job-search-tips-2026";
 import seafarerBenefitsBeyondSalary2026 from "./seafarer-benefits-beyond-salary-2026";
 // Tüm yazıların tam içeriği (tek yazı sayfası bundan okur)
 export const allPosts: BlogPost[] = [
+  etoCareerGuide2026,
+  shipCookCareerGuide2026,
+  bosunDutiesCareerGuide2026,
+  offshoreVesselJobsGuide2026,
+  cruiseShipOfficerJobs2026,
+  enclosedSpaceEntryGuide2026,
+  mooringSnapBackSafety2026,
+  pilotLadderSolas2028,
+  bunkeringChecklistEngineers2026,
+  umsDutyEngineerGuide2026,
   maintainingRelationshipsSeafarers,
   maritimeEnglishLearningGuide,
   financialPlanningIrregularIncome,
