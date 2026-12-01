@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { after } from "next/server";
+import { headers } from "next/headers";
+import type { Metadata } from "next";
+import { metadata as homeMeta } from "@/app/page";
+import { HOME_FAQS, homeFaqSchema } from "@/lib/home-faqs";
+import { jsonLd } from "@/lib/seo";
 import { getViewer, getPosts } from "@/lib/feed/data";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -31,6 +36,18 @@ async function statsNow() {
 }
 
 const stats = unstable_cache(statsNow, ["scf-stats2"], { revalidate: 300 });
+
+// At shipcrewfinder.com/ this page is the homepage: same title, description, canonical and FAQ
+// as before, indexable. Opened as /feed it is the same screen, marked noindex (canonical = /).
+export async function generateMetadata(): Promise<Metadata> {
+  const h = await headers();
+  const alt = h.get("x-scf-meta");
+  if (alt === "deck") return { ...(await import("@/app/deck/page")).metadata, robots: { index: true, follow: true } };
+  if (alt === "messroom") return { ...(await import("@/app/messroom/page")).metadata, robots: { index: true, follow: true } };
+  const pub = h.get("x-scf-home") === "1";
+  if (pub) return { ...homeMeta, robots: { index: true, follow: true } };
+  return { ...homeMeta, robots: { index: false, follow: true } };
+}
 
 type SP = { tab?: string; before?: string; compose?: string; urgent?: string; kind?: string; rank?: string; nat?: string; vessel?: string; now?: string; page?: string };
 type Mini = { id: string; name: string; rank: string | null; nationality: string | null; avatar?: string | null };
@@ -88,7 +105,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
       /* never affects the page */
     }
   });
-  const q = (t: string) => (t === "for" ? "/feed" : "/feed?tab=" + t);
+  const q = (t: string) => (t === "for" ? "/" : "/feed?tab=" + t);
   const crewQ = (p: number) => {
     const u = new URLSearchParams({ tab: "crew", ...(kind ? { kind } : {}), ...(rank ? { rank } : {}), ...(nat ? { nat } : {}), ...(vessel ? { vessel } : {}), ...(nowOnly ? { now: "1" } : {}), ...(p ? { page: String(p) } : {}) });
     return "/feed?" + u.toString();
@@ -119,7 +136,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
             <b>{st.crew.toLocaleString("en-US")}</b>
             {st.crew30 > 0 && <em>+{st.crew30} joined in 30 days</em>}
           </Link>
-          <Link href="/feed/v/companies" className="x-bstat co">
+          <Link href="/companies" className="x-bstat co">
             <small>Companies</small>
             <b>{st.comp.toLocaleString("en-US")}</b>
             {st.comp30 > 0 ? <em>+{st.comp30} joined in 30 days</em> : <em className="mu">Hiring on ShipCrewFinder</em>}
@@ -290,6 +307,18 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
         <Link className="x-more" href={(tab === "for" ? "/feed?" : "/feed?tab=" + tab + (urgent ? "&urgent=1" : "") + "&") + "before=" + encodeURIComponent(last.created_at)}>
           Show older posts
         </Link>
+      )}
+      {tab === "for" && !sp.before && (
+        <section className="x-faq" id="faq" aria-label="Questions">
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(homeFaqSchema) }} />
+          <h2>Questions</h2>
+          {HOME_FAQS.map(([q2, a2]) => (
+            <details key={q2}>
+              <summary>{q2}</summary>
+              <p>{a2}</p>
+            </details>
+          ))}
+        </section>
       )}
     </>
   );

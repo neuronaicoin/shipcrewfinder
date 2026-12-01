@@ -1,8 +1,13 @@
+import { publicMeta } from "@/lib/feed/public-meta";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/feed/data";
 import Head from "../_ui/head";
 import { Ico } from "../_ui/icons";
+
+export async function generateMetadata() {
+  return publicMeta(() => import("@/app/signup/page"), "signup");
+}
 
 export default async function Join() {
   if (await getViewer()) redirect("/feed/me");

@@ -11,7 +11,7 @@ export default async function Head({ title, back, extra, children }: { title: st
   return (
     <>
       <div className="x-mtop">
-        <Link className="x-logo" href="/feed">
+        <Link className="x-logo" href="/">
           <span className="x-mark" style={{ width: 30, height: 30 }}>{Ico.anchor}</span>
           ShipCrewFinder
         </Link>

@@ -316,3 +316,12 @@ html.x-busy .scf .x-main>*:not(.x-top):not(.x-mtop){opacity:.45;transition:opaci
 .scf .x-editf textarea{width:100%;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--fg);resize:vertical}
 /* pull to refresh: the page itself never slides down (top bar stays fixed), only the data refreshes */
 html:has(.scf),html:has(.scf) body{overscroll-behavior-y:none}
+/* home FAQ */
+.scf .x-faq{padding:18px 16px 28px;border-top:1px solid var(--ln)}
+.scf .x-faq h2{font-size:20px;font-weight:800;margin:0 0 8px;color:var(--fg)}
+.scf .x-faq details{border-bottom:1px solid var(--ln)}
+.scf .x-faq summary{cursor:pointer;padding:13px 0;font-weight:700;font-size:15px;color:var(--fg);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.scf .x-faq summary::-webkit-details-marker{display:none}
+.scf .x-faq summary::after{content:"+";color:var(--mu);font-size:20px;line-height:18px}
+.scf .x-faq details[open] summary::after{content:"–"}
+.scf .x-faq p{margin:0 0 14px;color:var(--mu);font-size:14.5px;line-height:21px}

@@ -11,7 +11,7 @@ import {
 
 export type AuthState = { error?: string; verify?: boolean; sent?: boolean };
 const g = (f: FormData, k: string) => ((f.get(k) as string) || "").trim();
-const safeNext = (n: string) => (n.startsWith("/feed") && !n.startsWith("//") ? n : "/feed");
+const safeNext = (n: string) => (/^\/(?![\/\\])/.test(n) && !/^\/(login|signup)/.test(n) ? n : "/");
 
 // The existing onboarding actions end with a redirect to the old screens; run them for their logic
 // (profile, referral rewards, welcome email, Crew Board post) and keep the user inside the app.

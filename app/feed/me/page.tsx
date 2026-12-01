@@ -131,7 +131,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
         </div>
         <div className="x-sec">Company tools</div>
         <div className="x-elist">
-          <Tool h="/feed/v/fleet" e="🚢" t="My Fleet · crew planning" s="Crew list per vessel: add, plan, sign on and off" />
+          <Tool h="/fleet" e="🚢" t="My Fleet · crew planning" s="Crew list per vessel: add, plan, sign on and off" />
           <Tool h="/feed/crew" e="🔎" t="Find crew" s="Search seafarers by rank and nationality" />
           <Tool h="/feed?compose=1#compose" e="📣" t="Post a job" s="Shows on Home and Jobs straight away" />
         </div>
@@ -252,10 +252,10 @@ export default async function Me({ searchParams }: { searchParams: Promise<Recor
 
       <div className="x-sec">My seafarer tools</div>
       <div className="x-elist">
-        <Tool h="/feed/v/cv" e="📄" t="CV builder" s="Create a professional CV and share it with a link" />
-        <Tool h="/feed/v/vault" e="🗂️" t="Document Vault" s="All certificates in one place, with expiry reminders" />
-        <Tool h="/feed/v/seatime" e="⏱️" t="Sea Time" s="Your sea service log" />
-        <Tool h="/feed/v/radar" e="📡" t="Rotation Radar" s="Who is signing off soon" />
+        <Tool h="/cv" e="📄" t="CV builder" s="Create a professional CV and share it with a link" />
+        <Tool h="/vault" e="🗂️" t="Document Vault" s="All certificates in one place, with expiry reminders" />
+        <Tool h="/seatime" e="⏱️" t="Sea Time" s="Your sea service log" />
+        <Tool h="/radar" e="📡" t="Rotation Radar" s="Who is signing off soon" />
       </div>
 
       <div className="x-sec">

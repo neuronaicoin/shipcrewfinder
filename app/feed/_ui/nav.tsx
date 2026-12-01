@@ -8,7 +8,7 @@ import { Ico } from "./icons";
 type V = { type: "crew" | "company"; name: string; sub: string; initials: string } | null;
 
 function active(path: string, href: string) {
-  if (href === "/feed") return path === "/feed";
+  if (href === "/") return path === "/" || path === "/feed";
   return path === href || path.startsWith(href + "/");
 }
 
@@ -39,7 +39,7 @@ export function LeftNav({ v, n, m }: { v: V; n: number; m: number }) {
   const { dark, toggle } = useTheme();
   const isC = v?.type === "company";
   const items: [string, string, keyof typeof Ico, number][] = [
-    ["/feed", "Home", "home", 0],
+    ["/", "Home", "home", 0],
     ["/feed/jobs", "Jobs", "jobs", 0],
     ["/feed/crew", "Find crew", "crew", 0],
     ["/feed/explore", "Explore", "explore", 0],
@@ -49,7 +49,7 @@ export function LeftNav({ v, n, m }: { v: V; n: number; m: number }) {
   ];
   return (
     <aside className="x-left">
-      <Link className="x-logo" href="/feed" aria-label="ShipCrewFinder home">
+      <Link className="x-logo" href="/" aria-label="ShipCrewFinder home">
         <span className="x-mark">{Ico.anchor}</span>
       </Link>
       {items.map(([href, label, ic, badge]) => (
@@ -81,13 +81,13 @@ export function TabBar({ v, m }: { v: V; m: number }) {
   const path = usePathname() || "/feed";
   const isC = v?.type === "company";
   const t: [string, string, keyof typeof Ico, number][] = [
-    ["/feed", "Home", "home", 0],
+    ["/", "Home", "home", 0],
     [isC ? "/feed/crew" : "/feed/jobs", isC ? "Find crew" : "Jobs", isC ? "crew" : "jobs", 0],
     ["/feed/explore", "Explore", "explore", 0],
     ["/feed/messages", "Messages", "msg", m],
     [v ? "/feed/me" : "/feed/join", v ? "Profile" : "Join", "user", 0],
   ];
-  const showFab = !!v && ["/feed", "/feed/jobs", "/feed/crew", "/feed/me"].includes(path);
+  const showFab = !!v && ["/", "/feed", "/feed/jobs", "/feed/crew", "/feed/me"].includes(path);
   return (
     <>
       <nav className="x-tabbar" aria-label="Main">

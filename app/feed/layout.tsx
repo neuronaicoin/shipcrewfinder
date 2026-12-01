@@ -102,7 +102,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
           )}
           <p style={{ color: "var(--mu)", fontSize: 12.5, padding: "0 4px" }}>
-            <Link href="/feed/v/about">About</Link> · <Link href="/feed/v/privacy">Privacy</Link> · <Link href="/feed/v/terms">Terms</Link> · <Link href="/feed/v/contact">Contact</Link>
+            <Link href="/about">About</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/contact">Contact</Link>
           </p>
         </aside>
       </div>

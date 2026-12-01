@@ -2,7 +2,7 @@ import { getViewer } from "@/lib/feed/data";
 import Head from "../_ui/head";
 import ExploreList, { type Group } from "./explore-list";
 
-const T = (t: string, s: string, slug: string, e: string) => ({ t, s, h: "/feed/v/tools/" + slug, e });
+const T = (t: string, s: string, slug: string, e: string) => ({ t, s, h: "/tools/" + slug, e });
 
 export default async function Explore() {
   const v = await getViewer();
@@ -11,10 +11,10 @@ export default async function Explore() {
       title: "Most used",
       open: true,
       items: [
-        { t: "Salary Index", s: "What every rank earns", h: "/feed/v/salary", e: "💵" },
-        { t: "Check my salary", s: "Is your offer fair?", h: "/feed/v/salary-check", e: "⚖️" },
-        { t: "Voyage Planner & Vessel Tracker", s: "Sea route, ETA, live ships", h: "/feed/v/vessel-tracker", e: "🧭" },
-        { t: "Career paths", s: "From cadet to master", h: "/feed/v/career-path", e: "📈" },
+        { t: "Salary Index", s: "What every rank earns", h: "/salary", e: "💵" },
+        { t: "Check my salary", s: "Is your offer fair?", h: "/salary-check", e: "⚖️" },
+        { t: "Voyage Planner & Vessel Tracker", s: "Sea route, ETA, live ships", h: "/vessel-tracker", e: "🧭" },
+        { t: "Career paths", s: "From cadet to master", h: "/career-path", e: "📈" },
       ],
     },
     {
@@ -23,14 +23,14 @@ export default async function Explore() {
       items:
         v?.type === "company"
           ? [
-              { t: "My Fleet", s: "Crew per vessel", h: "/feed/v/fleet", e: "🚢" },
+              { t: "My Fleet", s: "Crew per vessel", h: "/fleet", e: "🚢" },
               { t: "Find crew", s: "Search by rank and nationality", h: "/feed/crew", e: "🔎" },
             ]
           : [
-              { t: "My CV", s: "Build and share your CV", h: "/feed/v/cv", e: "📄", lock: true },
-              { t: "Document Vault", s: "Certificates with expiry reminders", h: "/feed/v/vault", e: "🗂️", lock: true },
-              { t: "Sea Time", s: "Your sea service log", h: "/feed/v/seatime", e: "⏱️", lock: true },
-              { t: "Rotation Radar", s: "Who is signing off soon", h: "/feed/v/radar", e: "📡", lock: true },
+              { t: "My CV", s: "Build and share your CV", h: "/cv", e: "📄", lock: true },
+              { t: "Document Vault", s: "Certificates with expiry reminders", h: "/vault", e: "🗂️", lock: true },
+              { t: "Sea Time", s: "Your sea service log", h: "/seatime", e: "⏱️", lock: true },
+              { t: "Rotation Radar", s: "Who is signing off soon", h: "/radar", e: "📡", lock: true },
             ],
     },
     {
@@ -72,10 +72,10 @@ export default async function Explore() {
     {
       title: "Directory & reading",
       items: [
-        { t: "Vessels", s: "Ship directory", h: "/feed/v/vessels", e: "🛳️" },
-        { t: "Companies", s: "Who hires on ShipCrewFinder", h: "/feed/v/companies", e: "🏢" },
-        { t: "Blog", s: "Guides for seafarers", h: "/feed/v/blog", e: "📰" },
-        { t: "About & FAQ", s: "How ShipCrewFinder works", h: "/feed/v/about", e: "ℹ️" },
+        { t: "Vessels", s: "Ship directory", h: "/vessels", e: "🛳️" },
+        { t: "Companies", s: "Who hires on ShipCrewFinder", h: "/companies", e: "🏢" },
+        { t: "Blog", s: "Guides for seafarers", h: "/blog", e: "📰" },
+        { t: "About & FAQ", s: "How ShipCrewFinder works", h: "/about", e: "ℹ️" },
       ],
     },
   ];

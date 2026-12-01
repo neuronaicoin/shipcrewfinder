@@ -75,7 +75,7 @@ export function JoinForm({ kind, refCode }: { kind: "crew" | "company"; refCode?
       <Err s={s} />
       <button className="x-btn gd w" disabled={pending}>{pending ? "Creating…" : "Create account"}</button>
       <p style={{ textAlign: "center", margin: 0, color: "var(--mu)", fontSize: 13 }}>
-        By joining you accept the <Link href="/feed/v/terms" style={{ textDecoration: "underline" }}>Terms</Link> and <Link href="/feed/v/privacy" style={{ textDecoration: "underline" }}>Privacy Policy</Link>.
+        By joining you accept the <Link href="/terms" style={{ textDecoration: "underline" }}>Terms</Link> and <Link href="/privacy" style={{ textDecoration: "underline" }}>Privacy Policy</Link>.
       </p>
       <p style={{ textAlign: "center", margin: 0, color: "var(--mu)" }}>
         Already a member? <Link href="/feed/login" style={{ color: "var(--ac)", fontWeight: 700 }}>Log in</Link>
