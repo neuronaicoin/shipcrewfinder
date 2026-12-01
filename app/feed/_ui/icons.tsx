@@ -7,6 +7,8 @@ const P = (d: ReactElement, size = 24, sw = 2) => (
 );
 
 export const Ico = {
+  image: P(<><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.8" /><path d="m21 16-5.5-5.5L5 20" /></>, 20),
+  edit: P(<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" />, 18),
   home: P(<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" />),
   jobs: P(<><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" /></>),
   crew: P(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" /><circle cx="17" cy="9" r="2.5" /><path d="M17 14.5c2.3 0 4 1.5 4.5 4" /></>),

@@ -301,3 +301,16 @@ html.x-busy .scf .x-main>*:not(.x-top):not(.x-mtop){opacity:.45;transition:opaci
 .scf .x-urgbar{display:flex;align-items:center;gap:6px;margin:6px 0 0;padding:6px 10px;border-radius:10px;background:#d93025;color:#fff;font-weight:800;font-size:13px;letter-spacing:.04em;width:max-content}
 .scf .x-hic.urg{border-left-color:#d93025}
 .scf .x-filters.x-cf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+/* post photos */
+.scf .x-pimg{display:block;margin-top:10px;border-radius:16px;overflow:hidden;border:1px solid var(--ln);background:var(--sf)}
+.scf .x-pimg img{display:block;width:100%;max-height:520px;object-fit:cover}
+.scf .x-photo{display:flex;align-items:center;gap:8px}
+.scf .x-pprev{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--ln)}
+.scf .x-pprev img{width:100%;height:100%;object-fit:cover}
+.scf .x-pprev button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(15,20,25,.75);color:#fff;font-size:12px;cursor:pointer;display:grid;place-items:center}
+.scf .x-count{margin-left:auto;font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
+.scf .x-count.warn{color:#d93025;font-weight:700}
+.scf .x-crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.scf .x-editb{margin-top:4px}
+.scf .x-editf{margin-top:10px;display:grid;gap:8px}
+.scf .x-editf textarea{width:100%;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--fg);resize:vertical}

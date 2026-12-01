@@ -40,6 +40,51 @@ async function mail(to: string, subject: string, html: string, text: string) {
 
 export type FormState = { ok?: boolean; error?: string; at?: number };
 
+const POST_MAX = 150;
+
+// One photo per post. The phone already shrank it; here we only check it and store it.
+async function savePostImage(f: FormDataEntryValue | null, uid: string): Promise<{ url?: string; path?: string; error?: string }> {
+  if (!(f instanceof File) || !f.size) return {};
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return { error: "Please choose a JPG or PNG photo." };
+  if (f.size > 2 * 1024 * 1024) return { error: "The photo is too large." };
+  const admin = createAdminClient();
+  const path = `${uid}/${Date.now()}.${f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : "jpg"}`;
+  const { error } = await admin.storage.from("feed").upload(path, Buffer.from(await f.arrayBuffer()), { contentType: f.type });
+  if (error) return { error: "Photo upload failed. Please try again." };
+  return { url: admin.storage.from("feed").getPublicUrl(path).data.publicUrl, path };
+}
+
+const feedPath = (url?: string | null) => url?.match(/\/feed\/(.+)$/)?.[1] || null;
+
+// Edit your own post: text and photo. Shows "edited" on the post.
+export async function editPost(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase, user } = await me();
+  if (!user) return { error: "Please log in again." };
+  const id = s(form, "id", 60);
+  const body = s(form, "body", 1200);
+  const { data: post } = await supabase.from("feed_posts").select("author_id, image_url, type").eq("id", id).is("deleted_at", null).maybeSingle();
+  if (!post || post.author_id !== user.id) return { error: "You can only edit your own posts." };
+  if (hasContactLeak(body)) return { error: "Links and email addresses are not allowed in posts." };
+  if (body.length > POST_MAX) return { error: `Keep it short: ${POST_MAX} characters at most.` };
+  const pic = await savePostImage(form.get("image"), user.id);
+  if (pic.error) return { error: pic.error };
+  const old = post.image_url as string | null;
+  const image_url = pic.url ? pic.url : form.get("removeImage") === "1" ? null : old;
+  if (post.type === "update" && !body && !image_url) return { error: "Write something or add a photo." };
+  const admin = createAdminClient();
+  const { error } = await admin.from("feed_posts").update({ body, image_url, edited_at: new Date().toISOString() }).eq("id", id).eq("author_id", user.id);
+  if (error) {
+    if (pic.path) await admin.storage.from("feed").remove([pic.path]);
+    return { error: "Could not save. Please try again." };
+  }
+  if (old && old !== image_url) {
+    const op = feedPath(old);
+    if (op && op.startsWith(user.id + "/")) await admin.storage.from("feed").remove([op]);
+  }
+  revalidatePath("/feed", "layout");
+  return { ok: true, at: Date.now() };
+}
+
 // ─────────────────────────────── Posts ───────────────────────────────
 export async function createPost(_: FormState, form: FormData): Promise<FormState> {
   const { supabase, user, profile } = await me();
@@ -62,6 +107,9 @@ export async function createPost(_: FormState, form: FormData): Promise<FormStat
     return { ok: true, at: Date.now() };
   }
   if (hasContactLeak(body)) return { error: "Links and email addresses are not allowed in posts." };
+  if (body.length > POST_MAX) return { error: `Keep it short: ${POST_MAX} characters at most.` };
+  const pic = await savePostImage(form.get("image"), user.id);
+  if (pic.error) return { error: pic.error };
 
   const row: Record<string, unknown> = { author_id: user.id, author_kind: isCompany ? "company" : "crew", type, body };
 
@@ -116,9 +164,11 @@ export async function createPost(_: FormState, form: FormData): Promise<FormStat
     Object.assign(row, { rank, vessel_type: VESSEL_TYPES.includes(vessel) ? vessel : null, available_from: s(form, "from", 40) || "Now" });
   }
 
-  if (type === "update" && !body) return { error: "Write something first." };
+  if (type === "update" && !body && !pic.url) return { error: "Write something or add a photo." };
+  if (pic.url) row.image_url = pic.url;
 
   const { error } = await supabase.from("feed_posts").insert(row);
+  if (error && pic.path) await createAdminClient().storage.from("feed").remove([pic.path]);
   if (error) {
     if (/DAILY_LIMIT/.test(error.message)) return { error: "You can post up to 5 times a day. Try again tomorrow." };
     if (/no_links/.test(error.message)) return { error: "Links and email addresses are not allowed in posts." };

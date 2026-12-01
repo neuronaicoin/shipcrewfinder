@@ -1,4 +1,5 @@
 "use client";
+import PhotoField from "./photo-field";
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -29,6 +30,9 @@ export default function Composer({ kind, initials, rank, autoFocus, postsLeft, a
     ...((admin ? [["official", "✓ As ShipCrewFinder"]] : []) as [string, string][]),
   ];
   const [type, setType] = useState(types[0][0]);
+  const [len, setLen] = useState(0);
+  const [resetKey, setResetKey] = useState(0);
+  const MAX = type === "official" ? 1200 : 150;
   const [state, action, pending] = useActionState<FormState, FormData>(createPost, {});
   const formRef = useRef<HTMLFormElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -37,6 +41,8 @@ export default function Composer({ kind, initials, rank, autoFocus, postsLeft, a
   useEffect(() => {
     if (state.ok) {
       formRef.current?.reset();
+      setLen(0);
+      setResetKey((k) => k + 1);
       router.refresh();
     }
   }, [state.ok, state.at, router]);
@@ -56,7 +62,7 @@ export default function Composer({ kind, initials, rank, autoFocus, postsLeft, a
       <div className="in">
         <div className="x-av g">{initials}</div>
         {type === "official" && <input type="hidden" name="official" value="1" />}
-        <textarea ref={taRef} name="body" rows={2} maxLength={1200} placeholder={ph} aria-label="Post text" />
+        <textarea ref={taRef} name="body" rows={2} maxLength={MAX} placeholder={ph} aria-label="Post text" onChange={(e) => setLen(e.target.value.length)} />
       </div>
       <div className="x-ptype" role="tablist">
         {types.map(([k, l]) => (
@@ -104,6 +110,8 @@ export default function Composer({ kind, initials, rank, autoFocus, postsLeft, a
         </div>
       )}
       <div className="x-crow">
+        <PhotoField resetKey={resetKey} />
+        <span className={"x-count" + (len > MAX - 15 ? " warn" : "")}>{len}/{MAX}</span>
         {state.error === "PLAN" ? (
           <span className="x-err">
             Job posts are part of the Pro and Fleet plans. <Link href="/feed/me#plan" style={{ textDecoration: "underline" }}>Request a plan</Link>

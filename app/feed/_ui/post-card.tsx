@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Av from "./avatar";
+import EditPost from "./edit-post";
 import type { FeedPost, Viewer } from "@/lib/feed/data";
 import { ago, countryName, deptOf, flag, initials, rankLabel } from "@/lib/feed/constants";
 import { deletePost } from "@/lib/actions/feed";
@@ -46,6 +47,7 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
           {authorRank && <span className="x-rk">{authorRank}</span>}
           <span>
             {sub ? "· " + sub + " " : ""}· {ago(p.created_at)}
+            {p.edited_at ? " · edited" : ""}
           </span>
           {mine && (
             <form action={deletePost} style={{ marginLeft: "auto" }}>
@@ -100,6 +102,13 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
               <p className="x-txt">{p.body.length > 420 ? p.body.slice(0, 400) + "…" : p.body}</p>
             </Link>
           ))}
+        {p.image_url && (
+          <Link href={"/feed/post/" + p.id} className="x-pimg">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.image_url} alt="" loading="lazy" decoding="async" />
+          </Link>
+        )}
+        {mine && p.author_kind !== "official" && <EditPost id={p.id} body={p.body} image={p.image_url} />}
         {isOfficial && p.category === "Welcome" && p.about_id && p.body.includes("crew pool") && (
           <Link className="x-btn sm ln" href={"/feed/crew/" + p.about_id} style={{ marginTop: 8, display: "inline-flex" }}>
             View profile

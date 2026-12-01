@@ -34,6 +34,8 @@ export type FeedPost = {
   apply_count: number;
   created_at: string;
   about_id?: string | null;
+  image_url?: string | null;
+  edited_at?: string | null;
   job_id?: string | null;
   author: Author;
   liked: boolean;
@@ -42,7 +44,7 @@ export type FeedPost = {
 };
 
 const POST_COLS =
-  "id, author_id, author_kind, type, rank, vessel_type, location, join_text, salary, available_from, urgent, category, body, like_count, comment_count, apply_count, created_at, about_id, job_id";
+  "id, author_id, author_kind, type, rank, vessel_type, location, join_text, salary, available_from, urgent, category, body, like_count, comment_count, apply_count, created_at, about_id, job_id, image_url, edited_at";
 
 type MeRow = { user_type: string; full_name: string | null; plan: string | null; visibility: string | null; name: string | null; rank: string | null; notifications: number; messages: number; is_admin: boolean };
 
