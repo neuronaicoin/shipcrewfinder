@@ -87,7 +87,7 @@ export function TabBar({ v, m }: { v: V; m: number }) {
     ["/feed/messages", "Messages", "msg", m],
     [v ? "/feed/me" : "/feed/join", v ? "Profile" : "Join", "user", 0],
   ];
-  const showFab = !!v && ["/", "/feed", "/feed/jobs", "/feed/crew", "/feed/me"].includes(path);
+  const showFab = ["/", "/feed", "/feed/jobs", "/feed/crew", "/feed/me", "/feed/explore", "/feed/notifications"].includes(path);
   return (
     <>
       <nav className="x-tabbar" aria-label="Main">
@@ -100,7 +100,7 @@ export function TabBar({ v, m }: { v: V; m: number }) {
         ))}
       </nav>
       {showFab && (
-        <Link className="x-fab" href="/feed?compose=1#compose" aria-label="New post">
+        <Link className="x-fab" href="/?compose=1#compose" aria-label="New post">
           {Ico.plus}
         </Link>
       )}

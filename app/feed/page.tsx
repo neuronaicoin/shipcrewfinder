@@ -18,6 +18,7 @@ import Av from "./_ui/avatar";
 import Head from "./_ui/head";
 import PostCard from "./_ui/post-card";
 import Composer from "./_ui/composer";
+import GuestComposer from "./_ui/guest-composer";
 import { Ico } from "./_ui/icons";
 
 export const dynamic = "force-dynamic";
@@ -266,6 +267,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           </AutoForm>
         </div>
       )}
+      {!v && tab === "for" && <GuestComposer autoFocus={sp.compose === "1"} />}
       {v && tab !== "crew" && <Composer kind={v.type} initials={initials(v.name)} rank={v.rank} autoFocus={sp.compose === "1"} postsLeft={v.admin ? undefined : postsLeft} admin={v.admin} />}
       {tab === "crew" && (
         <div className="x-list">
