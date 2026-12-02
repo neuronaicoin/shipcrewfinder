@@ -130,14 +130,8 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
         </nav>
       </Head>
       {tab === "for" && !v && !sp.before && (
-        <div className="x-hero">
-          <h1>
-            Your next contract.
-            <br />
-            No agency. No cut.
-          </h1>
-          <p>Seafarers and shipping companies, connected directly. Free for crew, 0% commission.</p>
-        </div>
+        // Page heading kept for search engines and screen readers, not shown on screen.
+        <h1 className="x-vh">ShipCrewFinder: maritime jobs and seafarers, connected directly. No agency, 0% commission.</h1>
       )}
       {tab === "for" && st.crew > 0 && (
         <div className="x-big2">
