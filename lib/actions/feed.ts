@@ -220,7 +220,7 @@ export async function deletePost(form: FormData): Promise<void> {
   const { supabase, user } = await me();
   if (!user) return;
   const id = s(form, "id", 60);
-  await supabase.from("feed_posts").update({ deleted_at: new Date().toISOString() }).eq("id", id).eq("author_id", user.id);
+  await createAdminClient().from("feed_posts").update({ deleted_at: new Date().toISOString() }).eq("id", id).eq("author_id", user.id);
   revalidatePath("/feed");
   const back = s(form, "back", 100);
   if (back.startsWith("/feed")) redirect(back);
@@ -249,7 +249,8 @@ export async function toggleRepost(id: string): Promise<{ reposted: boolean; cou
   if (!orig || orig.type === "repost") return { error: "Post not found" };
   const { data: ex } = await supabase.from("feed_posts").select("id").eq("author_id", user.id).eq("type", "repost").eq("repost_of", id).is("deleted_at", null).maybeSingle();
   if (ex) {
-    await supabase.from("feed_posts").update({ deleted_at: new Date().toISOString() }).eq("id", ex.id).eq("author_id", user.id);
+    // hiding your own row is blocked by the read policy, so the server does it (only for your own repost)
+    await createAdminClient().from("feed_posts").update({ deleted_at: new Date().toISOString() }).eq("id", ex.id).eq("author_id", user.id).eq("type", "repost");
   } else {
     const { error } = await supabase.from("feed_posts").insert({
       author_id: user.id, author_kind: profile.user_type === "company" ? "company" : "crew", type: "repost", repost_of: id, body: "",
@@ -312,7 +313,7 @@ export async function deleteComment(form: FormData): Promise<void> {
   if (!user) return;
   const id = s(form, "id", 60);
   const post = s(form, "post", 60);
-  await supabase.from("feed_comments").update({ deleted_at: new Date().toISOString() }).eq("id", id).eq("author_id", user.id);
+  await createAdminClient().from("feed_comments").update({ deleted_at: new Date().toISOString() }).eq("id", id).eq("author_id", user.id);
   revalidatePath("/feed/post/" + post);
 }
 
