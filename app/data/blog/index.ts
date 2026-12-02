@@ -156,7 +156,19 @@ import smallMidSizeFleetsGuide2026 from "./crewing-small-mid-size-fleets-guide-2
 import seafarerJobSearchTips2026 from "./seafarer-job-search-tips-2026";
 import seafarerBenefitsBeyondSalary2026 from "./seafarer-benefits-beyond-salary-2026";
 // Tüm yazıların tam içeriği (tek yazı sayfası bundan okur)
+import yb1 from "./yacht-stewardess-job-description-interior-crew-career-2026";
+import yb2 from "./yacht-deckhand-first-job-no-experience-guide-2026";
+import yb3 from "./yacht-chef-career-guide-certificates-galley-2026";
+import yb4 from "./yacht-engineer-career-path-aec-certificates-guide-2026";
+import yb5 from "./yacht-captain-career-path-oow-master-yacht-certificates-2026";
+import yb6 from "./yacht-crew-certificates-checklist-stcw-eng1-first-season-2026";
+import yb7 from "./how-to-hire-yacht-crew-guide-owners-captains-managers-2026";
+import yb8 from "./superyacht-crew-roles-by-yacht-size-guide-for-owners-2026";
+import yb9 from "./superyacht-crew-cv-photo-references-guide-2026";
+import yb10 from "./yacht-crew-interview-trial-day-questions-2026";
+
 export const allPosts: BlogPost[] = [
+  yb1, yb2, yb3, yb4, yb5, yb6, yb7, yb8, yb9, yb10,
   etoCareerGuide2026,
   shipCookCareerGuide2026,
   bosunDutiesCareerGuide2026,

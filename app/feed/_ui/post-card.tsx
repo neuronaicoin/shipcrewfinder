@@ -7,6 +7,7 @@ import { ago, countryName, deptOf, flag, initials, rankLabel } from "@/lib/feed/
 import { deletePost } from "@/lib/actions/feed";
 import { Ico } from "./icons";
 import PostActions from "./post-actions";
+import ClickCard from "./click-card";
 
 function readyText(v?: string | null): string {
   const t = (v || "").trim();
@@ -16,6 +17,19 @@ function readyText(v?: string | null): string {
 }
 
 export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer; full?: boolean; back?: string }) {
+  if (p.type === "repost") {
+    if (!p.original) return null;
+    const rprof = p.author.kind === "company" ? "/feed/c/" + p.author_id : "/feed/crew/" + p.author_id;
+    return (
+      <div className="x-rpw">
+        <div className="x-rphead">
+          {Ico.repost}
+          <Link href={rprof}>{v && p.author_id === v.id ? "You" : p.author.name}</Link> reposted · {ago(p.created_at)}
+        </div>
+        <PostCard p={p.original} v={v} full={full} back={back} />
+      </div>
+    );
+  }
   const mine = !!v && p.author_id === v.id;
   const isOfficial = p.author_kind === "official";
   const prof = p.author.kind === "company" ? "/feed/c/" + p.author_id : "/feed/crew/" + p.author_id;
@@ -31,7 +45,7 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
   const authorRank = !isOfficial && p.author.kind !== "company" ? rankLabel(p.author.rank) : "";
 
   return (
-    <article className="x-post">
+    <ClickCard className="x-post" href={full ? undefined : "/feed/post/" + p.id + "#reply"}>
       <div>
         {isOfficial ? (
           <div className="x-av g">{Ico.anchor}</div>
@@ -126,8 +140,11 @@ export default function PostCard({ p, v, full, back }: { p: FeedPost; v: Viewer;
           primary={primary}
           applyCount={p.apply_count}
           authorId={p.author_id}
+          reposts={p.repost_count || 0}
+          reposted={!!p.reposted}
+          canRepost={!mine}
         />
       </div>
-    </article>
+    </ClickCard>
   );
 }

@@ -26,6 +26,7 @@ export const Ico = {
     </svg>
   ),
   cmt: P(<path d="M4 5h16v11H9l-5 4z" />, 19),
+  repost: P(<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" />, 19),
   share: P(<path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6" />, 19),
   save: P(<path d="M6 3h12v18l-6-4-6 4z" />, 19),
   saveF: (

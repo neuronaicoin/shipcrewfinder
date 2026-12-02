@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { toggleLike, toggleSave, applyToPost } from "@/lib/actions/feed";
+import { toggleLike, toggleSave, toggleRepost, applyToPost } from "@/lib/actions/feed";
 import { Ico } from "./icons";
 
 type Props = {
@@ -17,6 +17,9 @@ type Props = {
   primary: "apply" | "applicants" | "contact" | "offer" | null;
   applyCount: number;
   authorId: string | null;
+  reposts?: number;
+  reposted?: boolean;
+  canRepost?: boolean;
 };
 
 export default function PostActions(p: Props) {
@@ -25,6 +28,8 @@ export default function PostActions(p: Props) {
   const [likes, setLikes] = useState(p.likes);
   const [saved, setSaved] = useState(p.saved);
   const [applied, setApplied] = useState(p.applied);
+  const [rp, setRp] = useState(!!p.reposted);
+  const [rps, setRps] = useState(p.reposts || 0);
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
 
@@ -55,6 +60,26 @@ export default function PostActions(p: Props) {
     start(async () => {
       const r = await toggleSave(p.id);
       if ("error" in r) setSaved(was);
+    });
+  };
+  const repost = () => {
+    if (!p.logged) return needLogin();
+    const was = rp;
+    setRp(!was);
+    setRps((n) => Math.max(0, n + (was ? -1 : 1)));
+    start(async () => {
+      const r = await toggleRepost(p.id);
+      if ("error" in r) {
+        setRp(was);
+        setRps(p.reposts || 0);
+        if (r.error !== "login") setMsg(r.error);
+      } else {
+        setRp(r.reposted);
+        setRps(r.count);
+        setMsg(r.reposted ? "Reposted to your followers" : "Repost removed");
+        setTimeout(() => setMsg(""), 2000);
+        router.refresh();
+      }
     });
   };
   const share = async () => {
@@ -90,10 +115,16 @@ export default function PostActions(p: Props) {
   return (
     <>
       <div className="x-acts">
-        <Link className="x-ac" href={"/feed/post/" + p.id} aria-label="Comments">
+        <Link className="x-ac" href={"/feed/post/" + p.id + "#reply"} aria-label="Comments">
           {Ico.cmt}
           {p.comments > 0 ? p.comments : ""}
         </Link>
+        {p.canRepost !== false && (
+          <button className={"x-ac rp" + (rp ? " on" : "")} onClick={repost} aria-label={rp ? "Undo repost" : "Repost"} aria-pressed={rp} title="Repost">
+            {Ico.repost}
+            {rps > 0 ? rps : ""}
+          </button>
+        )}
         <button className={"x-ac sv" + (saved ? " on" : "")} onClick={save} aria-label={saved ? "Remove from saved" : "Save"} aria-pressed={saved}>
           {saved ? Ico.saveF : Ico.save}
         </button>

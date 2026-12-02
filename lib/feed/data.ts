@@ -19,7 +19,7 @@ export type FeedPost = {
   id: string;
   author_id: string | null;
   author_kind: "crew" | "company" | "official";
-  type: "hiring" | "available" | "update" | "official";
+  type: "hiring" | "available" | "update" | "official" | "repost";
   rank: string | null;
   vessel_type: string | null;
   location: string | null;
@@ -39,6 +39,10 @@ export type FeedPost = {
   mentioned?: Author[];
   edited_at?: string | null;
   job_id?: string | null;
+  repost_of?: string | null;
+  repost_count?: number;
+  original?: FeedPost | null;
+  reposted?: boolean;
   author: Author;
   liked: boolean;
   saved: boolean;
@@ -46,7 +50,7 @@ export type FeedPost = {
 };
 
 const POST_COLS =
-  "id, author_id, author_kind, type, rank, vessel_type, location, join_text, salary, available_from, urgent, category, body, like_count, comment_count, apply_count, created_at, about_id, job_id, image_url, edited_at, mentions";
+  "id, author_id, author_kind, type, rank, vessel_type, location, join_text, salary, available_from, urgent, category, body, like_count, comment_count, apply_count, created_at, about_id, job_id, image_url, edited_at, mentions, repost_of, repost_count";
 
 type MeRow = { user_type: string; full_name: string | null; plan: string | null; visibility: string | null; name: string | null; rank: string | null; notifications: number; messages: number; is_admin: boolean };
 
@@ -79,7 +83,31 @@ export const getViewer = cache(async (): Promise<Viewer> => {
   };
 });
 
-export async function decorate(rows: Omit<FeedPost, "author" | "liked" | "saved" | "applied">[], viewer: Viewer): Promise<FeedPost[]> {
+type Row = Omit<FeedPost, "author" | "liked" | "saved" | "applied">;
+
+// Reposts show the original post inside them.
+export async function decorate(rows: Row[], viewer: Viewer): Promise<FeedPost[]> {
+  if (!rows.length) return [];
+  const supabase = await createClient();
+  const origIds = Array.from(new Set(rows.map((r) => r.repost_of).filter(Boolean))) as string[];
+  let origMap = new Map<string, FeedPost>();
+  if (origIds.length) {
+    const { data: o } = await supabase.from("feed_posts").select(POST_COLS).in("id", origIds).is("deleted_at", null);
+    const dec = await decorateBase(((o || []) as Row[]).filter((x) => x.type !== "repost"), viewer);
+    origMap = new Map(dec.map((d) => [d.id, d]));
+  }
+  const base = await decorateBase(rows.filter((r) => r.type !== "repost" || (r.repost_of && origMap.has(r.repost_of))), viewer);
+  const all = [...base, ...origMap.values()];
+  const repIds = all.filter((x) => x.type !== "repost").map((x) => x.id);
+  if (viewer && repIds.length) {
+    const { data: mine } = await supabase.from("feed_posts").select("repost_of").eq("author_id", viewer.id).eq("type", "repost").is("deleted_at", null).in("repost_of", repIds);
+    const set = new Set(((mine || []) as { repost_of: string }[]).map((x) => x.repost_of));
+    for (const x of all) x.reposted = set.has(x.id);
+  }
+  return base.map((b) => (b.type === "repost" ? { ...b, original: origMap.get(b.repost_of as string) || null } : b));
+}
+
+async function decorateBase(rows: Row[], viewer: Viewer): Promise<FeedPost[]> {
   if (!rows.length) return [];
   const supabase = await createClient();
   const ids = Array.from(new Set([...rows.map((r) => r.author_id), ...rows.flatMap((r) => (r as { mentions?: string[] | null }).mentions || [])].filter(Boolean))) as string[];

@@ -349,3 +349,13 @@ html:has(.scf),html:has(.scf) body{overscroll-behavior-y:none}
 @media (min-width:1700px){.scf .x-left{width:340px;padding-left:40px}.scf .x-right{width:440px;padding-right:40px}}
 .scf .x-main:has(.x-wide){width:auto}
 .scf .x-pimg img,.scf img.x-pimg{max-height:560px;object-fit:cover}
+/* tap a post to open it; reposts */
+.scf .x-tap{cursor:pointer}
+.scf .x-rpw{border-bottom:1px solid var(--ln)}.scf .x-rpw>.x-post{border-bottom:0}
+.scf .x-rphead{display:flex;align-items:center;gap:6px;padding:10px 16px 0 42px;font-size:13.5px;font-weight:700;color:var(--mu)}
+.scf .x-rphead a{color:var(--mu)}.scf .x-rphead a:hover{text-decoration:underline}
+.scf .x-rphead svg{width:15px;height:15px}
+.scf .x-ac.rp.on{color:#00ba7c}
+.scf .x-mf .x-send input,.scf .x-send .x-mf{flex:1}
+.scf .x-send .x-mf>input{width:100%;border:1px solid var(--ln);border-radius:99px;padding:0 16px;min-height:42px;font-size:16px;background:var(--ch);color:var(--fg)}
+@media (max-width:700px){.scf .x-rphead{padding-left:38px}}

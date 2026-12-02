@@ -241,6 +241,36 @@ export async function toggleLike(id: string): Promise<{ liked: boolean; count: n
   return { liked: !ex, count: (p?.like_count as number) || 0 };
 }
 
+// Repost: share someone's post to your followers' feed (tap again to undo).
+export async function toggleRepost(id: string): Promise<{ reposted: boolean; count: number } | { error: string }> {
+  const { supabase, user, profile } = await me();
+  if (!user || !profile) return { error: "login" };
+  const { data: orig } = await supabase.from("feed_posts").select("id, author_id, type, repost_count").eq("id", id).is("deleted_at", null).maybeSingle();
+  if (!orig || orig.type === "repost") return { error: "Post not found" };
+  const { data: ex } = await supabase.from("feed_posts").select("id").eq("author_id", user.id).eq("type", "repost").eq("repost_of", id).is("deleted_at", null).maybeSingle();
+  if (ex) {
+    await supabase.from("feed_posts").update({ deleted_at: new Date().toISOString() }).eq("id", ex.id).eq("author_id", user.id);
+  } else {
+    const { error } = await supabase.from("feed_posts").insert({
+      author_id: user.id, author_kind: profile.user_type === "company" ? "company" : "crew", type: "repost", repost_of: id, body: "",
+    });
+    if (error) return { error: "Could not repost. Please try again." };
+    if (orig.author_id && orig.author_id !== user.id) {
+      try {
+        const admin = createAdminClient();
+        const { data: a } = await admin.rpc("feed_authors", { ids: [user.id] });
+        const who = ((a || []) as { name: string }[])[0]?.name || "Someone";
+        await admin.from("notifications").insert({ user_id: orig.author_id, type: "feed_repost", title: "Your post was reposted", message: `${who} reposted your post.`, link: "/feed/post/" + id, read: false });
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+  const { data: c } = await supabase.from("feed_posts").select("repost_count").eq("id", id).maybeSingle();
+  revalidatePath("/feed");
+  return { reposted: !ex, count: (c?.repost_count as number) || 0 };
+}
+
 export async function toggleSave(id: string): Promise<{ saved: boolean } | { error: string }> {
   const { supabase, user } = await me();
   if (!user) return { error: "login" };

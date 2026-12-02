@@ -15,8 +15,17 @@ export function CommentForm({ post }: { post: string }) {
       router.refresh();
     }
   }, [state.ok, state.at, router]);
+  useEffect(() => {
+    if (location.hash !== "#reply") return;
+    const t = setTimeout(() => {
+      const el = ref.current?.querySelector<HTMLInputElement>('input[name="body"]');
+      el?.focus();
+      el?.scrollIntoView({ block: "center" });
+    }, 250);
+    return () => clearTimeout(t);
+  }, []);
   return (
-    <form ref={ref} action={action} className="x-send">
+    <form ref={ref} action={action} className="x-send" id="reply">
       <input type="hidden" name="post" value={post} />
       <MentionField name="body" placeholder="Write a comment · @ to tag" ariaLabel="Comment" maxLength={600} required resetKey={state.at} />
       <button className="x-btn gd" disabled={pending}>{pending ? "…" : "Reply"}</button>
